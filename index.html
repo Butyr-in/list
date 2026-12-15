@@ -1599,7 +1599,7 @@ function renderCompact(){
     var d=pipDoc.createElement("div"); d.id="cempty"; d.className="cempty";
     d.innerHTML = letters.length 
       ? 'Нет «<span class="empty-name">'+letterLabel()+'</span>», Enter — добавить'
-      : (cfg.onlyColored ? "Нет столов с цветом" : (cfg.hideStale ? "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин" : "Пусто"));
+      : (cfg.onlyColored ? "Нет объектов с цветом" : (cfg.hideStale ? "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин" : "Пусто"));
     list.appendChild(d);
   }
   tickCompact(now());
