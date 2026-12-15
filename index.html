@@ -365,7 +365,7 @@ function emptyText(){
   if(!Object.keys(rows).length) return "Пусто. Добавьте стол сверху.";
   if(cq) return 'Нет «<span class="empty-name">'+cq+'</span>», нажмите Enter, чтобы добавить';
   if(letters.length) return 'Нет «<span class="empty-name">'+letterLabel()+'</span>», нажмите Enter, чтобы добавить';
-  if(cfg.onlyColored) return "Нет столов с цветом";
+  if(cfg.onlyColored) return "Нет объектов с цветом";
   if(cfg.hideStale) return "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин";
   return "Ничего не найдено";
 }
