@@ -20,6 +20,8 @@ button:hover{background:#232b35}
 #pipBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 #staleBtn,#onlyBtn{flex:0 0 auto;padding:10px 10px;font-size:15px;line-height:1;color:#8b95a1}
 #staleBtn.on,#onlyBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
+#limitBtn{flex:0 0 auto;padding:10px 8px;font-size:13px;letter-spacing:.5px;color:#8b95a1}
+#limitBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 .chip{display:none;flex:0 0 auto;padding:10px 9px;font-size:13px;line-height:1;color:#e6e8eb;background:#243040;border:1px solid #3a4655;border-radius:10px;cursor:pointer;letter-spacing:.5px}
 .chip.byp,#onlyBtn.byp{border-style:dashed;border-color:#7a6a3a;color:#e8cf8a}
 .chip.on{display:inline-block}
@@ -35,7 +37,7 @@ button:hover{background:#232b35}
 #panel input.wide{width:100%;flex:1 1 220px}
 #panel input[type=color]{width:38px;height:28px;padding:2px;border-radius:8px;cursor:pointer}
 #list{display:flex;flex-direction:column;gap:0;margin:0 -12px;position:relative;z-index:2}
-.row{position:relative;display:flex;align-items:center;gap:8px;padding:4px 12px;min-height:var(--rh,0);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px 12px;min-height:var(--rh,0);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none}
 .row::before{content:"";position:absolute;inset:0;border-radius:0;pointer-events:none;background:var(--tint);opacity:var(--a,0)}
 .row.green{--tint:var(--c-green,#22c55e);border-color:var(--c-green-border,rgba(34,197,94,.45))}
 .row.red{--tint:var(--c-red,#ef4444);border-color:var(--c-red-border,rgba(239,68,68,.45))}
@@ -45,18 +47,19 @@ button:hover{background:#232b35}
 .row.kept{box-shadow:inset 3px 0 0 var(--kept-color, #7a6a3a)}
 .row.kept .name{opacity:.85}
 #panel select{background:#171b21;border:1px solid #262d36;border-radius:8px;padding:6px 8px;color:inherit;font:inherit}
-.nwrap{flex:1;min-width:0;display:flex;border-radius:7px}
-.name{flex:1;min-width:0;background:transparent;border:0;padding:9px 2px;outline:none;border-radius:7px;pointer-events:none;text-overflow:ellipsis;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}
+.name{background:transparent;border:0;padding:9px 4px;outline:none;border-radius:7px;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;width:auto;min-width:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;field-sizing:content}
+.name.editing{background:#0b0e12;padding-left:6px;padding-right:6px;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
+.limit{background:transparent;border:0;padding:9px 4px;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}
+.limit::placeholder{color:#5b6673;opacity:1}
+.limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding-left:4px;padding-right:4px;min-width:44px;justify-self:center}
 @media (hover:hover){
   .row:hover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}
 }
-.name.editing{pointer-events:auto;background:#0b0e12;padding-left:8px;user-select:text}
-.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);min-width:50px;text-align:right;opacity:.8}
+.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);text-align:right;opacity:.8;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
-.del, .edit{background:transparent;border:0;color:#6b7683;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
+.del{background:transparent;border:0;color:#6b7683;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .del:hover{color:#ef4444;background:transparent}
-.edit:hover{color:#9fd8a4;background:transparent}
-.edit{transform:scaleX(-1)}
+.right{display:flex;align-items:center;gap:2px;justify-self:end;min-width:0}
 .empty{color:#5b6673;font-size:var(--nfs,15px);font-weight:var(--nfw,400);padding:14px 4px}
 .empty-name{color:var(--ncol,#e6e8eb)}
 footer{position:fixed;bottom:0;left:0;right:0;padding:7px 14px;font-size:12px;color:#6b7683;background:#0f1216;border-top:1px solid #1c222a;display:flex;justify-content:space-between;gap:12px;z-index:1}
@@ -68,6 +71,11 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 .sugg b{display:block;padding:7px 10px;cursor:pointer;color:#cfd6df;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:400}
 .sugg b.on,.sugg b:hover{background:#243040;color:#fff}
 .sugg i{display:block;padding:7px 10px;font-style:normal;color:#ef4444;background:#2a1416;border-bottom:1px solid #3a1a1d;font-size:12px}
+.limit-panel{position:fixed;z-index:999;background:#171b21;border:1px solid #2a323c;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.6);overflow:auto;max-height:300px;font-size:13px;padding:6px;min-width:150px}
+.limit-panel .limit-item{display:flex;align-items:center;gap:6px;padding:6px 8px;cursor:pointer;border-radius:6px;color:#cfd6df}
+.limit-panel .limit-item:hover{background:#243040;color:#fff}
+.limit-panel .limit-item input{width:auto;margin:0}
+.limit-empty{color:#5b6673;padding:8px}
 </style>
 </head>
 <body>
@@ -77,6 +85,7 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <button id="pipBtn" title="Компактное окно">⧉</button>
   <button id="staleBtn" title="Скрыть неактивные">◔</button>
   <button id="onlyBtn" title="Показать только столы с цветом">◉</button>
+  <button id="limitBtn" title="Фильтр по лимитам">Лимиты</button>
   <button id="letterChip" class="chip" title="Поиск по первым буквам названия — Backspace убирает букву, пробел или Esc сбрасывают"></button>
   <button id="cfgBtn" title="Настройки">⚙</button>
 </header>
@@ -90,7 +99,6 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label>Цвет колеса <input id="cyellow" type="color"></label>
 
   <div class="grp-h">Внешний вид</div>
-  <label><input id="digits" type="checkbox" style="width:auto"> Показывать цифры</label>
   <label>Ширина, px <input id="w" type="number" min="360" max="2400" step="20"></label>
   <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
   <label>Шрифт, px <input id="nfs" type="number" min="10" max="32" step="1"></label>
@@ -101,6 +109,8 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
   <label>Высота <input id="ch" type="number" min="200" max="1000" step="10"></label>
   <label><input id="cstat" type="checkbox" style="width:auto"> Показывать футер</label>
+  <label><input id="digits" type="checkbox" style="width:auto"> Показывать минуты</label>
+  <label><input id="showLimit" type="checkbox" style="width:auto"> Показывать лимит</label>
 
   <div class="grp-h">Поведение и фильтры</div>
   <label>Порядок <select id="sortMode"><option value="name">А–Я</option><option value="name_desc">Я–А</option><option value="recent">свежие сверху</option></select></label>
@@ -132,7 +142,17 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 (function(){
 "use strict";
 var K_ROWS="rst.rows.v1", K_CFG="rst.cfg.v1", K_TOUCH="rst.touch.v1";
-var cfg=Object.assign({gm:30,rm:30,ym:5,cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",digits:false,w:760,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,sort:"name",staleMin:60,hideStale:false,onlyColored:false,sound:false,cap:false,sbUrl:"",sbKey:"",resetBlur:true,resetHide:true,resetClick:true,cstat:true},read(K_CFG));var rows=read(K_ROWS)||{};
+var cfg=Object.assign({
+  gm:30,rm:30,ym:5,
+  cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",
+  digits:false,w:760,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
+  sort:"name",staleMin:60,hideStale:false,onlyColored:false,
+  sound:false,cap:false,sbUrl:"",sbKey:"",
+  resetBlur:true,resetHide:true,resetClick:true,
+  cstat:true,sndYellow:true,
+  showLimit:true,limitFilter:null
+},read(K_CFG));
+var rows=read(K_ROWS)||{};
 var touchAt=read(K_TOUCH)||{};
 var pendAt={}, letters=[], lCons=0, keepVis={}, keptColor={}, cq=null, sayT=null;
 var frozenOrder=null, orderDirty=true;
@@ -162,15 +182,61 @@ function ch(){var v=Math.round(Number(cfg.ch));if(!(v>=200))v=560;if(v>1000)v=10
 function now(){return Date.now()+offset}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function nat(a,b){return String(a).localeCompare(String(b),"ru",{numeric:true,sensitivity:"base"})}
-/* первая буква/цифра названия — ключ группы; регистр и раскладка не важны */
 function grpKey(name){
   var s=String(name==null?"":name).trim();
   for(var i=0;i<s.length;i++){ var ch=s.charAt(i); if(/[0-9a-zа-яё]/i.test(ch)) return ch.toUpperCase() }
   return "#";
 }
 function fmt(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m+" мин"}
+
+/* ---------- лимиты ---------- */
+function normalizeLimit(raw){
+  var s=String(raw==null?"":raw).trim();
+  if(!s) return null;
+  var m=/(\d+)/.exec(s);
+  if(!m) return null;
+  return "NL"+m[1];
+}
+function parseLimitInput(raw){
+  var s=String(raw==null?"":raw).trim();
+  if(!s) return {name:"",limit:null};
+  var last=-1;
+  for(var i=s.length-1;i>=0;i--){
+    var c=s.charAt(i);
+    if(/[a-zа-яё\s]/i.test(c)){ last=i; break }
+  }
+  if(last<0) return {name:s,limit:null};
+  var tail=s.slice(last+1);
+  if(/^\d+$/.test(tail)){
+    var name=s.slice(0,last+1).replace(/\s+$/,"");
+    if(!name) return {name:s,limit:null};
+    return {name:name,limit:"NL"+tail};
+  }
+  return {name:s,limit:null};
+}
+function findByName(name){
+  var n=String(name==null?"":name).trim().toLowerCase();
+  if(!n) return null;
+  for(var k in rows){
+    if(String(rows[k].name||"").trim().toLowerCase()===n) return k;
+  }
+  return null;
+}
+function getAllLimits(){
+  var set={};
+  for(var id in rows){ var L=rows[id].limit; if(L) set[L]=1 }
+  return Object.keys(set).sort(nat);
+}
+function passLimit(r){
+  var f=cfg.limitFilter;
+  if(f===null||f===undefined) return true;
+  if(!r||!r.limit) return true;
+  return Array.isArray(f)&&f.indexOf(r.limit)>=0;
+}
+
 function norm(r){
   return {id:String(r.id),name:String(r.name==null?"":r.name).slice(0,80),
+    limit:normalizeLimit(r.limit),
     state:(r.state==="green"||r.state==="red"||r.state==="yellow")?r.state:null,
     expiresAt:(r.state&&r.expiresAt)?Number(r.expiresAt)||null:null,
     pos:Number(r.pos)||0,
@@ -187,70 +253,89 @@ function makeRow(id){
   var el=document.createElement("div");
   el.className="row";
   el.dataset.id=id;
+
   var inp=document.createElement("input");
-  inp.className="name";
-  inp.spellcheck=false;
+  inp.className="name"; inp.spellcheck=false;
+  inp.addEventListener("click",function(e){ e.stopPropagation(); if(!inp.classList.contains("editing")) startEdit(id) });
   inp.addEventListener("input",function(){
     if(!rows[id])return;
     rows[id].name=inp.value;
     rows[id].updatedAt=now();
     dirty[id]=1; saveRows(); scheduleSync();
+    autoSize(inp);
   });
   inp.addEventListener("blur",function(){
     inp.classList.remove("editing");
-    
-    // Если название стёрто полностью — удаляем стол
-    if(rows[id] && String(rows[id].name).trim() === ""){
-      removeRow(id);
-      return;
-    }
-
-    if(rows[id]&&cfg.cap){
+    if(!rows[id]) return;
+    if(String(rows[id].name).trim()===""){ removeRow(id); return; }
+    if(cfg.cap){
       var cv=capName(inp.value);
       if(cv!==inp.value||cv!==rows[id].name){
         inp.value=cv; rows[id].name=cv; rows[id].updatedAt=now(); dirty[id]=1; saveRows(); scheduleSync();
       }
     }
-    if(rows[id]&&nameTaken(rows[id].name,id)){
+    if(nameTaken(rows[id].name,id)){
       var prev=(inp._prev!=null?inp._prev:rows[id].name);
       rows[id].name=prev; inp.value=prev; rows[id].updatedAt=now(); dirty[id]=1; saveRows(); scheduleSync();
       flashDup(inp,"Такой стол уже есть — имя возвращено");
     }
     render();
+    autoSize(inp);
   });
-  inp.addEventListener("keydown",function(e){if(e.key==="Enter")inp.blur();if(e.key==="Escape"){if(rows[id])inp.value=rows[id].name;inp.blur()}});
-  var nwrap=document.createElement("div");
-  nwrap.className="nwrap";
-  nwrap.appendChild(inp);
+  inp.addEventListener("keydown",function(e){
+    if(e.key==="Enter") inp.blur();
+    if(e.key==="Escape"){ if(rows[id]) inp.value=rows[id].name; inp.blur() }
+  });
+
+  var lim=document.createElement("input");
+  lim.className="limit"; lim.spellcheck=false; lim.placeholder="NL?";
+  lim.value=rows[id]?(rows[id].limit||""):"";
+  lim.addEventListener("click",function(e){ e.stopPropagation(); if(!lim.classList.contains("editing")) startEditLimit(id) });
+  lim.addEventListener("blur",function(){
+    lim.classList.remove("editing");
+    if(!rows[id]){ render(); return; }
+    var nl=normalizeLimit(lim.value);
+    if(nl!==rows[id].limit){
+      rows[id].limit=nl;
+      rows[id].updatedAt=now();
+      dirty[id]=1; saveRows(); scheduleSync();
+      status(nl?("Лимит: "+nl):"Лимит снят");
+    }
+    autoSize(lim);
+    render();
+  });
+  lim.addEventListener("keydown",function(e){
+    if(e.key==="Enter") lim.blur();
+    if(e.key==="Escape"){ lim.value=(lim._prev!=null?lim._prev:(rows[id]?rows[id].limit||"":"")); lim.blur() }
+  });
+
   var t=document.createElement("span");
   t.className="timer";
-  var editBtn=document.createElement("button");
-  editBtn.className="edit"; editBtn.textContent="✎"; editBtn.title="переименовать";
-  editBtn.addEventListener("click",function(e){e.stopPropagation();startEdit(id)});
   var d=document.createElement("button");
   d.className="del"; d.textContent="✖"; d.title="удалить";
-  d.addEventListener("click",function(e){e.stopPropagation();removeRow(id)});
-  el.appendChild(nwrap); el.appendChild(t); el.appendChild(editBtn); el.appendChild(d);
+  d.addEventListener("click",function(e){ e.stopPropagation(); removeRow(id) });
+
+  var right=document.createElement("div"); right.className="right";
+  right.appendChild(t); right.appendChild(d);
+  el.appendChild(inp); el.appendChild(lim); el.appendChild(right);
+  autoSize(inp);
+  autoSize(lim);
 
   el.addEventListener("click",function(e){
     if(e.target===d)return;
-    if(e.target===editBtn)return;
-    if(e.target===inp&&inp.classList.contains("editing"))return;
+    if(e.target===inp||e.target===lim)return;
+    if(inp.classList.contains("editing")||lim.classList.contains("editing"))return;
     paintGreen(id);
   });
-
   el.addEventListener("contextmenu",function(e){
     e.preventDefault();
-    if(e.target===inp&&inp.classList.contains("editing")) return;
-    if(e.target===editBtn) return;
+    if(inp.classList.contains("editing")||lim.classList.contains("editing"))return;
     paintRedToggle(id);
   });
-
-  el.addEventListener("mousedown", function(e){
-    if(e.button === 1){ // Средняя кнопка
+  el.addEventListener("mousedown",function(e){
+    if(e.button===1){
       e.preventDefault();
-      if(e.target===inp&&inp.classList.contains("editing")) return;
-      if(e.target===editBtn) return;
+      if(inp.classList.contains("editing")||lim.classList.contains("editing"))return;
       paintYellowToggle(id);
     }
   });
@@ -260,10 +345,15 @@ function makeRow(id){
 
 function updateRow(el,r){
   var inp=el.querySelector(".name");
-  if(!inp) return;
-  // Если поле в режиме редактирования — не трогаем его
-  if(inp.classList.contains("editing")) return;
-  if(document.activeElement!==inp && inp.value!==r.name) inp.value=r.name;
+  if(inp && !inp.classList.contains("editing") && document.activeElement!==inp && inp.value!==r.name){
+    inp.value=r.name;
+    autoSize(inp);
+  }
+  var lim=el.querySelector(".limit");
+  if(lim && !lim.classList.contains("editing") && document.activeElement!==lim){
+    var v=r.limit||"";
+    if(lim.value!==v){ lim.value=v; autoSize(lim); }
+  }
 }
 
 /* ---------- фильтры: первая буква и «неактивные» ---------- */
@@ -320,8 +410,7 @@ function passLetter(r){
   return false;
 }
 function passColor(r){
-  // Если мы что-то ищем (через чип или через поле ввода), показываем ВСЕ совпадения, даже без цвета
-  if(letters.length || cq) return true; 
+  if(letters.length || cq) return true;
   if(!cfg.onlyColored) return true;
   return !!(r&&(r.state||keepVis[r.id]))
 }
@@ -337,16 +426,11 @@ function passCq(r){
   var q = String(cq).toLowerCase().trim();
   var n = String(r.name||"").toLowerCase().trim();
   if(!q) return true;
-  
-  // Ищем только с начала названия (как в поиске по клавишам)
   if(n.indexOf(q) === 0) return true;
-  
-  // А также ищем с начала любого слова (после пробела)
   var words = n.split(/\s+/);
   for(var i=0; i<words.length; i++){
     if(words[i].indexOf(q) === 0) return true;
   }
-  
   return false;
 }
 function setCq(v){
@@ -365,6 +449,10 @@ function emptyText(){
   if(!Object.keys(rows).length) return "Пусто. Добавьте стол сверху.";
   if(cq) return 'Нет «<span class="empty-name">'+cq+'</span>», нажмите Enter, чтобы добавить';
   if(letters.length) return 'Нет «<span class="empty-name">'+letterLabel()+'</span>», нажмите Enter, чтобы добавить';
+  if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
+    if(cfg.limitFilter.length===0) return "Нет столов без лимита";
+    return "Нет столов с выбранными лимитами";
+  }
   if(cfg.onlyColored) return "Нет объектов с цветом";
   if(cfg.hideStale) return "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин";
   return "Ничего не найдено";
@@ -441,21 +529,14 @@ function doReset(reason){
 function lettersToString() {
   return letters.map(function(L) { return String(L.k); }).join("");
 }
-
 function onLetterKey(e){
   var t=e.target;
   if(t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.tagName==="SELECT"||t.isContentEditable)) return;
-  
+
   if(e.key==="Enter"){
     if(letters.length > 0){
       e.preventDefault();
-      var name = lettersToString();
-      if(nameTaken(name)){
-        status("Показан стол «"+name+"»");
-      } else {
-        addRow(name, null);
-        status("Стол добавлен");
-      }
+      addRow(lettersToString(),null);
       clearLetters();
       return;
     }
@@ -532,7 +613,7 @@ function render(){
     var el=els[id];
     if(!el){el=makeRow(id); els[id]=el;}
     updateRow(el,rows[id]);
-    var vis=passCq(rows[id])&&passLetter(rows[id])&&passColor(rows[id])&&passStale(id,rows[id]);
+    var vis=passCq(rows[id])&&passLetter(rows[id])&&passColor(rows[id])&&passStale(id,rows[id])&&passLimit(rows[id]);
     if(vis){
       var gk=grpKey(rows[id].name);
       var mark=!!cfg.grp && shown>0 && gk!==prevG;
@@ -549,6 +630,7 @@ function render(){
   } else if(e){e.parentNode.removeChild(e)}
   tick();
   renderCompact();
+  syncLimitUI();
 }
 
 /* ---------- порядок ---------- */
@@ -564,9 +646,6 @@ function orderCmp(a,b){
   var c=nat(rows[a].name,rows[b].name);
   return cfg.sort==="name_desc"?-c:c;
 }
-/* Замороженный порядок: пока окно активно, строки не прыгают. Пересчёт — только
-   при потере фокуса/скрытии вкладки, смене фильтров или режима сортировки.
-   Новые строки добавляются в конец, удалённые сразу выпадают. */
 function currentOrder(){
   if(orderDirty || !frozenOrder){
     frozenOrder = Object.keys(rows).sort(orderCmp);
@@ -582,8 +661,9 @@ function currentOrder(){
   frozenOrder = out;
   return frozenOrder;
 }
-/* ---------- звук: alert.mp3 — только чужие изменения ---------- */
-var own={}; /* id -> [{st,t}, ...]: свои последние действия, чтобы не озвучивать эхо с сервера */
+
+/* ---------- звук ---------- */
+var own={};
 function noteOwn(id,st){
   if(!id) return;
   var arr=own[id]||(own[id]=[]);
@@ -602,7 +682,6 @@ function ownEcho(id,st){
   if(!arr.length) delete own[id];
   return hit;
 }
-/* id зелёных, поставленных нами: такие строки не мигают (мигание — только для чужих покрасок) */
 var myGreen={}, K_MYG="rst.mygreen.v1";
 function myGreenSave(){ try{ localStorage.setItem(K_MYG,JSON.stringify(myGreen)) }catch(e){} }
 function myGreenLoad(){
@@ -628,7 +707,6 @@ function unlockAudio(){
     var C=window.AudioContext||window.webkitAudioContext;
     if(C && !beepCtx) beepCtx=new C();
     if(beepCtx && beepCtx.state==="suspended" && beepCtx.resume) beepCtx.resume();
-    // разбудить HTMLAudioElement: короткий беззвучный wav
     if(!audioUnlocked){
       var t=new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=");
       t.volume=0; t.play().catch(function(){});
@@ -701,7 +779,6 @@ function paintGreen(id){
   var r=rows[id]; if(!r) return;
   pushUndo(id);
   if(r.state!=="green") statGreen++;
-  // Если стол уже зелёный — снимаем цвет при повторном клике
   if (r.state === "green") {
     r.state = null;
     r.expiresAt = null;
@@ -714,8 +791,6 @@ function paintGreen(id){
     resetSearch(); render();
     return;
   }
-
-  // Иначе красим в зелёный
   r.state="green";
   r.expiresAt=now()+dur("green");
   delete keepVis[id];
@@ -725,7 +800,6 @@ function paintGreen(id){
   markActive(id); touch(r);
   resetSearch(); render();
   if(typeof updateStats==="function") updateStats();
-  /* свой клик не озвучиваем — звук только на чужие изменения */
 }
 function paintYellowToggle(id){
   var r=rows[id]; if(!r) return;
@@ -773,10 +847,7 @@ function removeRow(id){
   delete keepVis[id];
   delete keptColor[id];
   delete own[id];
-  
-  // Вызываем готовую функцию dropRow, которая ставит защиту от воскрешения
   dropRow(id, now());
-  
   gone[id]=1;
   delete dirty[id];
   if(touchAt[id]){delete touchAt[id];saveTouch()}
@@ -790,9 +861,8 @@ function capName(v){
   return s.toLowerCase().replace(/(^|[^0-9a-zа-яё])([0-9a-zа-яё])/gi,function(m,a,b){ return a+b.toUpperCase() });
 }
 function nameTaken(name,exceptId){
-  var n=String(name||"").trim().toLowerCase(); if(!n) return false;
-  for(var k in rows){ if(k===exceptId) continue; if(String(rows[k].name||"").trim().toLowerCase()===n) return true }
-  return false;
+  var id=findByName(name);
+  return id!=null && id!==exceptId;
 }
 function flashDup(el,msg){
   if(el){
@@ -803,20 +873,39 @@ function flashDup(el,msg){
   status(msg||"Такой стол уже есть");
   compactSay(msg||"Такой стол уже есть");
 }
-function addRow(name,srcEl){
-  name=capName(String(name||"")).slice(0,80); if(!name) return false;
-  if(nameTaken(name)){ flashDup(srcEl,"Такой стол уже есть"); return false }
+function addRow(rawInput,srcEl){
+  var p=parseLimitInput(rawInput);
+  var name=capName(String(p.name||"")).slice(0,80);
+  var limit=p.limit;
+  if(!name) return false;
+
+  var existingId=findByName(name);
+  if(existingId){
+    if(limit && rows[existingId].limit!==limit){
+      rows[existingId].limit=limit;
+      rows[existingId].updatedAt=now();
+      dirty[existingId]=1; saveRows(); scheduleSync();
+      keepVis[existingId]=1; orderDirty=true;
+      render();
+      status("Лимит «"+name+"» обновлён: "+limit);
+      return true;
+    }
+    flashDup(srcEl,"Такой стол уже есть");
+    return false;
+  }
+
   var maxPos=0;
   for(var kk in rows){ var pp=Number(rows[kk].pos)||0; if(pp>maxPos) maxPos=pp }
-  var r=norm({id:uid(),name:name,state:null,expiresAt:null,updatedAt:now(),pos:maxPos+1000});
-  rows[r.id]=r; 
-  keepVis[r.id]=1; // Оставляем видимым, даже если включен режим "только цветные"
-  touch(r); render();
+  var r=norm({id:uid(),name:name,limit:limit,state:null,expiresAt:null,updatedAt:now(),pos:maxPos+1000});
+  rows[r.id]=r;
+  keepVis[r.id]=1;
+  touch(r);
+  status("Стол добавлен"+(limit?" ("+limit+")":""));
+  render();
   return true;
 }
 
 /* ---------- тик ---------- */
-
 function paintRow(el,state,a){
   var g=el.classList.contains("grp")?1:0;
   var id=el.dataset.id;
@@ -825,14 +914,12 @@ function paintRow(el,state,a){
   if(el._pk===k) return;
   el._pk=k;
   var base="row"+(g?" grp":"")+(kp?" kept":"");
-  
   if(kp && keptColor[id]) {
     var cHex = keptColor[id] === "green" ? cfg.cgreen : (keptColor[id] === "red" ? cfg.cred : cfg.cyellow);
     el.style.setProperty("--kept-color", cHex);
   } else {
     el.style.removeProperty("--kept-color");
   }
-
   if(state&&a>0){
     el.className=base+" "+state;
     el.style.setProperty("--a",a.toFixed(3));
@@ -849,15 +936,30 @@ function paintRow(el,state,a){
     el.style.borderColor="";
   }
 }
-
+function autoSize(el){
+  if(!el) return;
+  if(window.CSS && CSS.supports && CSS.supports("field-sizing","content")) return;
+  el.style.width="auto";
+  var cs=getComputedStyle(el);
+  var fs=parseFloat(cs.fontSize)||13;
+  el.style.width=Math.max(12, el.value.length*fs*0.62 + 18)+"px";
+}
 function startEdit(id){
   var el=els[id]; if(!el) return;
   var inp=el.querySelector(".name"); if(!inp) return;
   inp._prev=(rows[id]?rows[id].name:"");
   inp.classList.add("editing");
+  autoSize(inp);
   try{ inp.focus(); inp.setSelectionRange(0,inp.value.length) }catch(e){ try{inp.focus()}catch(_){} }
 }
-
+function startEditLimit(id){
+  var el=els[id]; if(!el) return;
+  var lim=el.querySelector(".limit"); if(!lim) return;
+  lim._prev=rows[id]?(rows[id].limit||""):"";
+  lim.classList.add("editing");
+  autoSize(lim);
+  try{ lim.focus(); lim.setSelectionRange(0,lim.value.length) }catch(e){ try{lim.focus()}catch(_){} }
+}
 function tick(){
   var t=now();
   var needRender=false;
@@ -870,7 +972,7 @@ function tick(){
       if(rem>0){
         var total=Math.max(60000,dur(r.state));
         paintRow(el,r.state,Math.max(0,Math.min(1,rem/total)));
-        if(cfg.digits) txt=fmt(total - rem);
+        txt=fmt(total - rem);
       }else{
         r.state=null; r.expiresAt=null; sndStop(r.id||id); unmarkMyGreen(id); touch(r);
         delete keepVis[id];
@@ -907,7 +1009,7 @@ function updateStats(){
     +'<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+gCol+'"></span>'+statGreen+'</span> · '
     +'<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+rCol+'"></span>'+statRed+'</span>';
 }
-updateStats(); // один раз при загрузке
+updateStats();
 
 /* ---------- синхронизация (Supabase REST + realtime) ---------- */
 function status(txt){var line=txt+(/\d{2}:\d{2}:\d{2}$/.test(txt)?"":" "+new Date().toLocaleTimeString());stEl.textContent=line;if(pipDoc){var cs=pipDoc.getElementById("cstatL");if(cs)cs.textContent=line}}
@@ -927,10 +1029,10 @@ function hdrs(extra){
   if(extra) for(var k in extra) h[k]=extra[k];
   return h;
 }
-function rowToSb(r){return {id:r.id,name:r.name,state:r.state,expires_at:r.expiresAt,pos:r.pos||0,updated_at:r.updatedAt,deleted:false}}
-function sbToRow(x){var r=norm({id:x.id,name:x.name,state:x.state,expiresAt:x.expires_at,pos:x.pos,updatedAt:x.updated_at});r.deleted=!!x.deleted;return r}
+function rowToSb(r){return {id:r.id,name:r.name,limit:r.limit||null,state:r.state,expires_at:r.expiresAt,pos:r.pos||0,updated_at:r.updatedAt,deleted:false}}
+function sbToRow(x){var r=norm({id:x.id,name:x.name,limit:x.limit,state:x.state,expiresAt:x.expires_at,pos:x.pos,updatedAt:x.updated_at});r.deleted=!!x.deleted;return r}
 
-var tombs={}, firstData=false; /* первый ответ сервера получен */
+var tombs={}, firstData=false;
 function dropRow(id,at){
   if(at&&(!tombs[id]||at>tombs[id])) tombs[id]=at;
   if(!rows[id]) return false;
@@ -947,7 +1049,7 @@ function applyRows(list){
       dropRow(r.id,r.updatedAt);
       return;
     }
-    if(tombs[r.id]&&tombs[r.id]>=r.updatedAt) return; /* не воскрешать удалённое */
+    if(tombs[r.id]&&tombs[r.id]>=r.updatedAt) return;
     if(!cur||r.updatedAt>=(cur.updatedAt||0)){
       if(cur){
         if(cur.state!==r.state||cur.expiresAt!==r.expiresAt){
@@ -992,7 +1094,7 @@ function scheduleSync(){
      var sv={}; (srv||[]).forEach(function(x){sv[x.id]=Number(x.updated_at)||0});
      var t=Date.now(), payload=[];
      out.forEach(function(r){ var u=Math.max(Number(r.updated_at)||0,(sv[r.id]||0)+1); if(u!==r.updated_at){ r.updated_at=u; if(rows[r.id]) rows[r.id].updatedAt=u } payload.push(r) });
-     del.forEach(function(id){ payload.push({id:id,name:"",state:null,expires_at:null,updated_at:Math.max(t,(sv[id]||0)+1),deleted:true}) });
+     del.forEach(function(id){ payload.push({id:id,name:"",limit:null,state:null,expires_at:null,updated_at:Math.max(t,(sv[id]||0)+1),deleted:true}) });
      if(!payload.length){pushing=false;if(again)scheduleSync();return};
      return fetch(tbl(),{method:"POST",headers:hdrs({Prefer:"resolution=merge-duplicates,return=representation"}),body:JSON.stringify(payload)})
        .then(function(r){ if(!r.ok) throw 0; return r.json() })
@@ -1044,7 +1146,7 @@ function listen(){
 
 function boot(){
   render();
-  updateStats(); // <-- Добавили вызов здесь
+  updateStats();
   if(!sbOn()){ status("Локальный режим: правки только на этом устройстве"); return }
   pull().then(function(){ orderDirty=true; render(); status("Подключено"); listen(); });
   if(!pullTimer){ pullTimer=setInterval(pull,4000); window.addEventListener("focus",pull); }
@@ -1119,14 +1221,75 @@ function makeSuggest(input,doc,onPick){
   };
 }
 
-/* ---------- UI ---------- */
+/* ---------- UI: фильтр по лимитам ---------- */
+var limitPanel=null;
+function syncLimitUI(){
+  var b=document.getElementById("limitBtn");
+  if(!b) return;
+  var f=cfg.limitFilter;
+  var active=f!==null&&f!==undefined;
+  b.classList.toggle("on",active);
+  b.title=active
+    ? (f.length===0?"Только столы без лимита":"Фильтр: "+f.join(", "))
+    : "Фильтр по лимитам — все";
+}
+function closeLimitPanel(){
+  if(limitPanel&&limitPanel.parentNode) limitPanel.parentNode.removeChild(limitPanel);
+  limitPanel=null;
+}
+function toggleLimitCheck(L,checked,allLimits){
+  var f=cfg.limitFilter;
+  if(f===null||f===undefined){
+    if(checked) return;
+    cfg.limitFilter=allLimits.filter(function(x){ return x!==L });
+  } else {
+    var arr=f.slice(); var i=arr.indexOf(L);
+    if(checked&&i<0) arr.push(L);
+    if(!checked&&i>=0) arr.splice(i,1);
+    cfg.limitFilter=arr;
+  }
+  if(cfg.limitFilter && cfg.limitFilter.length===allLimits.length &&
+     allLimits.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 })){
+    cfg.limitFilter=null;
+  }
+  saveCfg(); orderDirty=true;
+  syncLimitUI(); render(); renderCompact();
+}
+function openLimitPanel(){
+  closeLimitPanel();
+  var btn=document.getElementById("limitBtn"); if(!btn) return;
+  var box=document.createElement("div");
+  box.className="limit-panel";
+  box.addEventListener("click",function(e){ e.stopPropagation(); });
+  var limits=getAllLimits();
+  var f=cfg.limitFilter;
+  function isChecked(L){ if(f===null||f===undefined) return true; return f.indexOf(L)>=0 }
+  if(!limits.length){
+    var em=document.createElement("div"); em.className="limit-empty"; em.textContent="Нет лимитов";
+    box.appendChild(em);
+  } else {
+    limits.forEach(function(L){
+      var lab=document.createElement("label"); lab.className="limit-item";
+      var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=isChecked(L);
+      cb.addEventListener("change",function(){ toggleLimitCheck(L,cb.checked,limits) });
+      lab.appendChild(cb);
+      lab.appendChild(document.createTextNode(L));
+      box.appendChild(lab);
+    });
+  }
+  document.body.appendChild(box);
+  var rc=btn.getBoundingClientRect();
+  box.style.left=Math.round(Math.max(4,Math.min(rc.left,window.innerWidth-170)))+"px";
+  box.style.top=Math.round(rc.bottom+4)+"px";
+  limitPanel=box;
+}
 
-searchEl.addEventListener("input",function(){ 
+/* ---------- UI ---------- */
+searchEl.addEventListener("input",function(){
   var cur = this.value;
   var pos = this.selectionStart;
   var mode = cfg.layout || "any";
   var converted = cur;
-  
   var enStr = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
   var ruStr = "йцукенгшщзхъфывапролджэячсмитьбю";
   if(mode === "en"){
@@ -1140,44 +1303,33 @@ searchEl.addEventListener("input",function(){
       return (i > -1) ? ruStr[i] : ch;
     }).join("");
   }
-  
   if(cfg.cap){
     var capped = capName(converted);
-    if(capped !== converted){
-      converted = capped;
-    }
+    if(capped !== converted){ converted = capped; }
   }
-
   if(cur !== converted){
     this.value = converted;
     this.setSelectionRange(pos, pos);
   }
-  
-  setCq(this.value); 
-  render(); 
+  setCq(this.value);
+  render();
 });
 
-searchEl.addEventListener("blur",function(){ 
-  if(this.value){ this.value=""; setCq(null); render(); } 
+searchEl.addEventListener("blur",function(){
+  if(this.value){ this.value=""; setCq(null); render(); }
 });
 
 searchEl.addEventListener("keydown",function(e){
   if(e.key!=="Enter")return;
   e.preventDefault();
   var val=this.value.trim(); if(!val)return;
-  
-  if(nameTaken(val)){ 
-    status("Показан стол «"+val+"»"); 
-  } else {
-    if(addRow(val,this)){ 
-      this.value = ""; 
-      setCq(null); 
-      clearLetters();
-      status("Стол добавлен");
-      orderDirty = true;
-      render();
-      this.blur();
-    }
+  if(addRow(val,this)){
+    this.value = "";
+    setCq(null);
+    clearLetters();
+    orderDirty = true;
+    render();
+    this.blur();
   }
 });
 var panel=document.getElementById("panel");
@@ -1230,13 +1382,13 @@ bindCfg("cgreen","cgreen",false);bindCfg("cred","cred",false);bindCfg("cyellow",
 bindCfg("w","w",true,360,2400);bindCfg("rh","rh",true,0,96,true);
 bindCfg("cw","cw",true,200,700);bindCfg("ch","ch",true,200,1000);
 var cstatEl=document.getElementById("cstat");
-if(cstatEl){ 
-  cstatEl.checked = cfg.cstat !== false; 
-  cstatEl.addEventListener("change", function(){ 
-    cfg.cstat = cstatEl.checked; 
-    saveCfg(); 
-    applyCompactLook(); 
-  }); 
+if(cstatEl){
+  cstatEl.checked = cfg.cstat !== false;
+  cstatEl.addEventListener("change", function(){
+    cfg.cstat = cstatEl.checked;
+    saveCfg();
+    applyCompactLook();
+  });
 }
 bindCfg("nfs","nfs",true,10,32);
 bindCfg("ncol","ncol",false);bindCfg("nfw","nfw",false);
@@ -1261,8 +1413,13 @@ applyLook();
   if(c){ c.textContent=""; c.addEventListener("click",function(e){ e.stopPropagation(); clearLetters() }) }
   var ob=document.getElementById("onlyBtn");
   if(ob){ ob.addEventListener("click",function(e){ e.stopPropagation(); toggleOnly() }) }
-  syncFilterUI(); syncStaleUI(); syncOnlyUI();
+  var lb=document.getElementById("limitBtn");
+  if(lb){ lb.addEventListener("click",function(e){ e.stopPropagation(); if(limitPanel) closeLimitPanel(); else openLimitPanel(); }) }
+  syncFilterUI(); syncStaleUI(); syncOnlyUI(); syncLimitUI();
 })();
+document.addEventListener("click",function(e){
+  if(limitPanel && !limitPanel.contains(e.target) && e.target.id!=="limitBtn") closeLimitPanel();
+});
 var smEl=document.getElementById("sortMode");
 var MODES=["name","name_desc","recent"];
 function syncSortUI(){
@@ -1299,12 +1456,17 @@ if(sortBtn){
 syncSortUI();
 var dig=document.getElementById("digits");
 if(dig){ dig.checked=!!cfg.digits; dig.addEventListener("change",function(){cfg.digits=dig.checked;saveCfg();render()}) }
+var slEl=document.getElementById("showLimit");
+if(slEl){
+  slEl.checked=cfg.showLimit!==false;
+  slEl.addEventListener("change",function(){ cfg.showLimit=slEl.checked; saveCfg(); renderCompact(); });
+}
 var sndYEl=document.getElementById("sndY");
-if(sndYEl){ 
-  sndYEl.checked = cfg.sndYellow !== false; 
-  sndYEl.addEventListener("change",function(){ 
-    cfg.sndYellow = sndYEl.checked; saveCfg(); 
-  }); 
+if(sndYEl){
+  sndYEl.checked = cfg.sndYellow !== false;
+  sndYEl.addEventListener("change",function(){
+    cfg.sndYellow = sndYEl.checked; saveCfg();
+  });
 }
 var sndEl=document.getElementById("snd");
 if(sndEl){ sndEl.checked=!!cfg.sound; sndEl.addEventListener("change",function(){ cfg.sound=sndEl.checked; saveCfg(); if(!cfg.sound) sndStopAll() }) }
@@ -1337,7 +1499,7 @@ function pipCss(){
     "#cwrap{padding:0;height:100vh;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}",
     "#clist{display:flex;flex-direction:column;gap:0;flex:1 1 auto;min-height:0;overflow-y:auto;border-top:1px solid #222932;position:relative;z-index:2;scrollbar-width:none;-ms-overflow-style:none}",
     "#clist::-webkit-scrollbar{display:none}",
-    ".crow{position:relative;display:flex;align-items:center;gap:6px;padding:2px 8px;min-height:var(--crh,28px);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;overflow:hidden}",
+    ".crow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:2px 8px;min-height:var(--crh,28px);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;overflow:hidden}",
     ".crow:hover::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}",
     ".crow::before{content:'';position:absolute;inset:0;border-radius:0;pointer-events:none;background:var(--tint);opacity:var(--a,0)}",
     ".crow.green{--tint:var(--c-green,#22c55e);border-color:var(--c-green-border,rgba(34,197,94,.45))}",
@@ -1345,8 +1507,9 @@ function pipCss(){
     ".crow.yellow{--tint:var(--c-yellow,#eab308);border-color:var(--c-yellow-border,rgba(234,179,8,.45))}",
     ".crow.kept{box-shadow:inset 3px 0 0 var(--kept-color, #7a6a3a)}",
     ".crow>*{position:relative;z-index:1}",
-    ".cname{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
-    ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ncol,#e6e8eb);min-width:30px;text-align:right;opacity:.8}",
+    ".cname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
+    ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--ncol,#e6e8eb);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center}",
+    ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ncol,#e6e8eb);min-width:30px;text-align:right;opacity:.8;justify-self:end}",
     ".ctime:empty{display:none}",
     ".cempty{color:#5b6673;font-size:var(--cnfs,15px);font-weight:var(--nfw,400);padding:8px 4px}",
     ".cempty .empty-name{color:var(--ncol,#e6e8eb)}",
@@ -1374,31 +1537,23 @@ function fitCompact(){
   if(!pipDoc||!pipOpen) return;
   var wrap=pipDoc.getElementById("cwrap"), list=pipDoc.getElementById("clist");
   if(!wrap||!list) return;
-  
   var head=pipDoc.getElementById("chead");
   var H=wrap.clientHeight||(pipWin&&pipWin.innerHeight)||ch();
-  var used=(head?head.offsetHeight:0)+8; // больше не вычитаем футер
-  
+  var used=(head?head.offsetHeight:0)+8;
   var n=list.querySelectorAll(".crow").length;
   var base=Number(cfg.rh); if(!(base>=24)) base=30; if(base>96) base=96;
   var fs=Number(cfg.nfs); if(!(fs>=10)) fs=15;
-  
   if(!n){
     pipDoc.documentElement.style.setProperty("--crh",base+"px");
     pipDoc.documentElement.style.setProperty("--cnfs",fs+"px");
     return;
   }
-  
   var avail=H-used;
   var h=Math.floor(avail/n);
-  
-  // Не сжимаем меньше минимального размера (например, 20px)
   var MIN_H = 20;
   if(h < MIN_H) h = MIN_H;
   if(h > base) h = base;
-  
   pipDoc.documentElement.style.setProperty("--crh",h+"px");
-  
   var f=Math.floor(Math.min(fs, h*0.62));
   if(f<9) f=9;
   pipDoc.documentElement.style.setProperty("--cnfs",f+"px");
@@ -1412,13 +1567,12 @@ function pipHeader(){
     var inp=pipDoc.createElement("input");
     inp.id="cnew"; inp.type="text"; inp.placeholder="+ стол / поиск"; inp.autocomplete="off"; inp.spellcheck=false;
     inp.setAttribute("aria-label","новый стол или поиск");
-    inp.addEventListener("input",function(){ 
+    inp.addEventListener("input",function(){
       var cur = this.value;
       if(letters.length) clearLetters();
       var pos = this.selectionStart;
       var mode = cfg.layout || "any";
       var converted = cur;
-      
       var enStr = "qwertyuiop[]asdfghjkl;'zxcvbnm,.";
       var ruStr = "йцукенгшщзхъфывапролджэячсмитьбю";
       if(mode === "en"){
@@ -1432,38 +1586,29 @@ function pipHeader(){
           return (i > -1) ? ruStr[i] : ch;
         }).join("");
       }
-      
       if(cfg.cap){
         var capped = capName(converted);
-        if(capped !== converted){
-          converted = capped;
-        }
+        if(capped !== converted){ converted = capped; }
       }
-
       if(cur !== converted){
         this.value = converted;
         this.setSelectionRange(pos, pos);
       }
-      setCq(this.value.trim()||null); 
+      setCq(this.value.trim()||null);
     });
-    
+
     inp.addEventListener("keydown",function(e){
       e.stopPropagation();
       if(e.key==="Enter"){
         e.preventDefault();
         var val=inp.value.trim(); if(!val) return;
-        if(nameTaken(val)){
-          status("Показан стол «"+val+"»");
-        } else {
-          if(addRow(val,inp)){
-            inp.value = ""; 
-            setCq(null); 
-            clearLetters();
-            status("Стол добавлен");
-            orderDirty = true;
-            render();
-            try{ inp.blur() }catch(_){}
-          }
+        if(addRow(val,inp)){
+          inp.value = "";
+          setCq(null);
+          clearLetters();
+          orderDirty = true;
+          render();
+          try{ inp.blur() }catch(_){}
         }
       }
     });
@@ -1499,8 +1644,9 @@ function pipRow(id){
   el.className="crow";
   el.dataset.id=id;
   var nm=pipDoc.createElement("span"); nm.className="cname";
+  var lim=pipDoc.createElement("span"); lim.className="climit";
   var tm=pipDoc.createElement("span"); tm.className="ctime";
-  el.appendChild(nm); el.appendChild(tm);
+  el.appendChild(nm); el.appendChild(lim); el.appendChild(tm);
   pipRows[id]=el;
   return el;
 }
@@ -1555,18 +1701,13 @@ function pipBind(){
   pipDoc.addEventListener("visibilitychange",function(){
     if(pipDoc.visibilityState==="hidden"){ flushPending(); doReset("hide"); }
   });
-  // Клик по пустому месту в компактном окне
   pipDoc.addEventListener("click",function(e){
   var el = e.target;
   if(!el || el.nodeType !== 1) return;
-
-  if (el.closest(".crow")) return; // клик по строке
-  if (el.closest("#chead")) return; // клик по шапке
-
+  if (el.closest(".crow")) return;
+  if (el.closest("#chead")) return;
   var wrap = pipDoc.getElementById("cwrap");
   if (!wrap) return;
-
-  // Если клик внутри #cwrap (но не по строке/шапке/футеру) — сбрасываем
   if (wrap.contains(el)) {
     doReset("click");
   }
@@ -1578,7 +1719,9 @@ function renderCompact(){
   if(!list) return;
   var em=pipDoc.getElementById("cempty");
   if(em && em.parentNode) em.parentNode.removeChild(em);
-  var ids=currentOrder().filter(function(id){ return passCq(rows[id])&&passLetter(rows[id])&&passColor(rows[id])&&passStale(id,rows[id]) });
+  var ids=currentOrder().filter(function(id){
+    return passCq(rows[id])&&passLetter(rows[id])&&passColor(rows[id])&&passStale(id,rows[id])&&passLimit(rows[id]);
+  });
   var seen={}, idx=0, prevG=null;
   for(var i=0;i<ids.length;i++){
     var id=ids[i], el=pipRow(id), r=rows[id];
@@ -1589,6 +1732,12 @@ function renderCompact(){
     prevG=gk;
     var nm=el.querySelector(".cname");
     if(nm.textContent!==r.name) nm.textContent=r.name;
+    var limEl=el.querySelector(".climit");
+    if(limEl){
+      limEl.style.display=cfg.showLimit?"":"none";
+      var lv=r.limit||"NL?";
+      if(limEl.textContent!==lv) limEl.textContent=lv;
+    }
     if(list.children[idx]!==el) list.insertBefore(el, list.children[idx]||null);
     idx++;
   }
@@ -1597,9 +1746,11 @@ function renderCompact(){
   }
   if(!ids.length){
     var d=pipDoc.createElement("div"); d.id="cempty"; d.className="cempty";
-    d.innerHTML = letters.length 
+    d.innerHTML = letters.length
       ? 'Нет «<span class="empty-name">'+letterLabel()+'</span>», Enter — добавить'
-      : (cfg.onlyColored ? "Нет объектов с цветом" : (cfg.hideStale ? "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин" : "Пусто"));
+      : (cfg.limitFilter!==null&&cfg.limitFilter!==undefined ? "Нет по фильтру лимитов"
+        : (cfg.onlyColored ? "Нет объектов с цветом"
+        : (cfg.hideStale ? "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин" : "Пусто")));
     list.appendChild(d);
   }
   tickCompact(now());
@@ -1636,7 +1787,6 @@ function tickCompact(t){
     var te=el.querySelector(".ctime");
     if(te && te.textContent!==txt) te.textContent=txt;
   }
-  // Обновляем правую часть футера компакта
   var cR = pipDoc.getElementById("cstatR");
   if (cR) {
     var gCol = cfg.cgreen || "#22c55e";
@@ -1712,6 +1862,7 @@ if(pipBtnEl){
 document.addEventListener("keydown",function(e){
   var t=e.target;
   var inEdit = t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA"||t.isContentEditable);
+  if(e.key==="Escape" && limitPanel){ e.preventDefault(); closeLimitPanel(); return; }
   if(!inEdit&&(e.ctrlKey||e.metaKey)){
     var key=String(e.key).toLowerCase();
     var isZ=(e.code==="KeyZ"||key==="z"||key==="я");
@@ -1724,19 +1875,14 @@ document.addEventListener("keydown",function(e){
 document.addEventListener("click",function(e){
   var el = e.target;
   if(!el || el.nodeType !== 1) return;
-  
   var isRow = !!el.closest(".row");
   var isSearch = (el === searchEl);
-  
   if(!isRow && !isSearch){
-    // Ищем последнюю видимую строку
     var rows = listEl.querySelectorAll(".row");
     var lastVisible = null;
     for (var i = rows.length - 1; i >= 0; i--) {
       if (rows[i].style.display !== "none") { lastVisible = rows[i]; break; }
     }
-    
-    // Сброс, если клик был НИЖЕ последней видимой строки (или если строк вообще нет)
     if (!lastVisible || e.clientY > lastVisible.getBoundingClientRect().bottom) {
       if(searchEl.value){ searchEl.value=""; }
       doReset("click");
@@ -1745,6 +1891,7 @@ document.addEventListener("click",function(e){
 }, true);
 
 window.addEventListener("blur",function(){
+  if(limitPanel) closeLimitPanel();
   flushPending();
   doReset("blur");
   undoStack.length = 0;
@@ -1758,7 +1905,6 @@ window.addEventListener("pagehide",flushPending);
 document.addEventListener("keydown", function(e){
   if(e.key === "Enter"){
     var active = document.activeElement;
-    // Если фокус НЕ в поле ввода и НЕ на кнопке
     if(!active || (active.tagName !== "INPUT" && active.tagName !== "BUTTON")){
       e.preventDefault();
       if(typeof searchEl !== "undefined" && searchEl) searchEl.focus();
