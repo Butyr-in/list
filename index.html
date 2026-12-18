@@ -7,8 +7,8 @@
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0 auto;max-width:760px;background:#0f1216;color:#e6e8eb;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 12px 64px}
-header{display:flex;gap:8px;margin-bottom:10px}
+body{margin:0;width:100%;max-width:none;background:#0f1216;color:#e6e8eb;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding:12px 12px 64px}
+header{display:flex;gap:8px;margin-bottom:10px;width:100%}
 header input{flex:1;min-width:0}
 input,button{font:inherit;color:inherit}
 input{background:#171b21;border:1px solid #262d36;border-radius:10px;padding:10px 12px;outline:none}
@@ -27,7 +27,7 @@ button:hover{background:#232b35}
 .chip.on{display:inline-block}
 #sortBtn.manual{color:#8b95a1}
 #sortBtn.az{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
-#panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px}
+#panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;width:100%}
 #panel.on{display:flex}
 #panel label{display:flex;gap:6px;align-items:center;color:#9aa4b2}
 .grp-h{flex:1 1 100%;display:flex;align-items:center;gap:10px;color:#6b7683;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;white-space:nowrap}
@@ -36,8 +36,8 @@ button:hover{background:#232b35}
 #panel input{width:74px;padding:6px 8px;border-radius:8px}
 #panel input.wide{width:100%;flex:1 1 220px}
 #panel input[type=color]{width:38px;height:28px;padding:2px;border-radius:8px;cursor:pointer}
-#list{display:flex;flex-direction:column;gap:0;margin:0 -12px;position:relative;z-index:2}
-.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px 12px;min-height:var(--rh,0);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none}
+#list{display:flex;flex-direction:column;gap:0;margin:0 -12px;position:relative;z-index:2;width:calc(100% + 24px)}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px 12px;min-height:var(--rh,0);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none;width:100%}
 .row::before{content:"";position:absolute;inset:0;border-radius:0;pointer-events:none;background:var(--tint);opacity:var(--a,0)}
 .row.green{--tint:var(--c-green,#22c55e);border-color:var(--c-green-border,rgba(34,197,94,.45))}
 .row.red{--tint:var(--c-red,#ef4444);border-color:var(--c-red-border,rgba(239,68,68,.45))}
@@ -64,7 +64,7 @@ button:hover{background:#232b35}
 .right{display:flex;align-items:center;gap:2px;justify-self:end;min-width:0}
 .empty{color:#5b6673;font-size:var(--nfs,15px);font-weight:var(--nfw,400);padding:14px 4px}
 .empty-name{color:var(--ncol,#e6e8eb)}
-footer{position:fixed;bottom:0;left:0;right:0;padding:7px 14px;font-size:12px;color:#6b7683;background:#0f1216;border-top:1px solid #1c222a;display:flex;justify-content:space-between;gap:12px;z-index:1}
+footer{position:fixed;bottom:0;left:0;right:0;width:100%;padding:7px 14px;font-size:12px;color:#6b7683;background:#0f1216;border-top:1px solid #1c222a;display:flex;justify-content:space-between;gap:12px;z-index:1}
 #st{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #hint{white-space:nowrap}
 input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animation:shk .3s}
@@ -83,11 +83,10 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 <body>
 <header>
   <input id="search" placeholder="Новый стол или поиск — Enter" autocomplete="off" style="flex:1;min-width:0">
-  <button id="sortBtn" title="Сортировка">А–Я</button>
-  <button id="pipBtn" title="Компактное окно">⧉</button>
-  <button id="staleBtn" title="Скрыть неактивные">◔</button>
-  <button id="onlyBtn" title="Показать только столы с цветом">◉</button>
   <button id="limitBtn" title="Фильтр по лимитам">Лимиты</button>
+  <button id="sortBtn" title="Сортировка">А–Я</button>
+  <button id="onlyBtn" title="Показать только столы с цветом">◉</button>
+  <button id="pipBtn" title="Компактное окно">⧉</button>
   <button id="letterChip" class="chip" title="Поиск по первым буквам названия — Backspace убирает букву, пробел или Esc сбрасывают"></button>
   <button id="cfgBtn" title="Настройки">⚙</button>
 </header>
@@ -621,11 +620,7 @@ function syncFilterUI(){
   if(ob) ob.classList.toggle("byp",byp);
 }
 function syncStaleUI(){
-  var mins=Math.round(Number(cfg.staleMin)||60);
-  var t=cfg.hideStale?("Скрыты неактивные более "+mins+" мин — нажмите, чтобы показать все")
-    :("Скрыть столы, неактивные более "+mins+" мин");
-  var b=document.getElementById("staleBtn");
-  if(b){ b.classList.toggle("on",!!cfg.hideStale); b.title=t }
+  /* кнопка «Скрыть неактивные» убрана; фильтр остаётся доступен через настройки (hideStale) */
 }
 function syncOnlyUI(){
   var byp=!!(cfg.onlyColored&&letters.length);
@@ -1415,8 +1410,7 @@ function bindCfg(id,key,isNum,min,max,allowZero){
 }
 
 function applyLook(){
-  var w=Number(cfg.w); if(!(w>=360)) w=760; if(w>2400) w=2400;
-  document.body.style.maxWidth=w+"px";
+  document.body.style.maxWidth="none";
   var rh=Number(cfg.rh); if(!(rh>0)) rh=0; if(rh>96) rh=96;
   document.documentElement.style.setProperty("--rh",rh+"px");
   var fs=Number(cfg.nfs); if(!(fs>=10)) fs=15; if(fs>32) fs=32;
@@ -1463,8 +1457,6 @@ bindCfg("staleMin","staleMin",true,5,1440);
 bindCfg("sbUrl","sbUrl",false);bindCfg("sbKey","sbKey",false);
 applyLook();
 (function(){
-  var b=document.getElementById("staleBtn");
-  if(b){ b.textContent="◔"; b.addEventListener("click",function(e){ e.stopPropagation(); toggleStale() }) }
   var c=document.getElementById("letterChip");
   if(c){ c.textContent=""; c.addEventListener("click",function(e){ e.stopPropagation(); clearLetters() }) }
   var ob=document.getElementById("onlyBtn");
