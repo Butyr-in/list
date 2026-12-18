@@ -42,7 +42,7 @@ button:hover{background:#232b35}
 #panel input.wide{width:100%;flex:1 1 220px}
 #panel input[type=color]{width:38px;height:28px;padding:2px;border-radius:8px;cursor:pointer}
 #list{display:flex;flex-direction:column;gap:0;margin:0 -12px;position:relative;z-index:2;width:calc(100% + 24px)}
-.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px 12px;min-height:var(--rh,0);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none;width:100%}
+.row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px 12px;min-height:var(--rh,0);flex:0 0 auto;background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none;width:100%}
 .row::before{content:"";position:absolute;inset:0;border-radius:0;pointer-events:none;background:var(--tint);opacity:var(--a,0)}
 .row.green{--tint:var(--c-green,#22c55e);border-color:var(--c-green-border,rgba(34,197,94,.45))}
 .row.red{--tint:var(--c-red,#ef4444);border-color:var(--c-red-border,rgba(239,68,68,.45))}
@@ -52,16 +52,12 @@ button:hover{background:#232b35}
 .row.kept{box-shadow:inset 3px 0 0 var(--kept-color, #7a6a3a)}
 .row.kept .name{opacity:.85}
 #panel select{background:#171b21;border:1px solid #262d36;border-radius:8px;padding:6px 8px;color:inherit;font:inherit}
-.name{background:transparent;border:0;padding:9px 4px;outline:none;border-radius:7px;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;width:auto;min-width:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;field-sizing:content}
-.name.editing{background:#0b0e12;padding-left:6px;padding-right:6px;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
-.limit{background:transparent;border:0;padding:9px 4px;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}
-.limit::placeholder{color:#5b6673;opacity:1}
-.limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding-left:4px;padding-right:4px;min-width:44px;justify-self:center}
-@media (hover:hover){
+.name{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;width:auto;min-width:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;field-sizing:content}.name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
+.limit{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}.limit::placeholder{color:#5b6673;opacity:1}
+.limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding:0 4px;height:100%;line-height:1;min-width:44px;justify-self:center}@media (hover:hover){
   .row:hover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}
   .name:hover,.limit:hover,.del:hover,.restore:hover{background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
-  .name.editing:hover,.limit.editing:hover{background:#0b0e12;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
-}
+  .name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}}
 .timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);text-align:right;opacity:.8;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
 .del{background:transparent;border:0;color:#6b7683;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
@@ -1568,7 +1564,7 @@ function pipCss(){
     "#cwrap{padding:0;height:100%;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden;box-sizing:border-box}",
     "#clist{display:flex;flex-direction:column;gap:0;flex:1 1 0;min-height:0;overflow-y:auto;border-top:1px solid #222932;position:relative;z-index:2;scrollbar-width:none;-ms-overflow-style:none}",
     "#clist::-webkit-scrollbar{width:0;height:0;display:none}",
-    ".crow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:2px 8px;height:var(--crh,28px);min-height:var(--crh,28px);max-height:var(--crh,28px);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;overflow:hidden;box-sizing:border-box}",
+    ".crow{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:0 8px;height:var(--crh,28px);min-height:var(--crh,28px);max-height:var(--crh,28px);background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;overflow:hidden;box-sizing:border-box}",
     ".crow:hover::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}",
     ".crow::before{content:'';position:absolute;inset:0;border-radius:0;pointer-events:none;background:var(--tint);opacity:var(--a,0)}",
     ".crow.green{--tint:var(--c-green,#22c55e);border-color:var(--c-green-border,rgba(34,197,94,.45))}",
@@ -1622,9 +1618,9 @@ function fitCompact(){
   var used=(head?head.offsetHeight:0)+statH;
   var avail=Math.max(40, H-used-2);
   var h=Math.floor((avail-1)/n);
-  var MIN_H = 14;
-  if(h < MIN_H) h = MIN_H;
-  if(h > base) h = base;
+  var MIN_H=22;
+  if(h<MIN_H) h=MIN_H;
+  if(h>base) h=base;
   pipDoc.documentElement.style.setProperty("--crh",h+"px");
   var f=Math.floor(Math.min(fs, h*0.62));
   if(f<9) f=9;
