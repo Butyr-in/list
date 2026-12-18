@@ -138,7 +138,7 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <input id="sbUrl" class="wide" placeholder="Supabase URL: https://xxxx.supabase.co" autocomplete="off">
   <input id="sbKey" class="wide" placeholder="Supabase anon key" autocomplete="off">
 
-  <div class="grp-h" style="justify-content:flex-end"><button id="reset">Сбросить цвета</button></div>
+  <div class="grp-h" style="justify-content:flex-end"><button id="forceSync">Отправить всё на сервер</button> <button id="reset">Сбросить цвета</button></div>
 </div>
 <div id="list"></div>
 <footer>
@@ -1145,6 +1145,14 @@ if(!ownEcho(r.id,r.state)){
   if(!document.querySelector(".name.editing, .limit.editing")) render();
 }
 
+function forceSyncAll(){
+  if(!sbOn()){ status("Синхронизация не настроена"); return; }
+  var n=0;
+  for(var id in rows){ dirty[id]=1; n++; }
+  pushing=false; again=false;
+  status("Отправка всех столов: "+n+" шт.");
+  scheduleSync();
+}
 function scheduleSync(){
   if(!sbOn()){ status("Локально: правки только на этом устройстве"); return }
   if(pushing){again=true;return}
@@ -1543,6 +1551,9 @@ var rhEl=document.getElementById("resetHide");
 if(rhEl){ rhEl.checked=!!cfg.resetHide; rhEl.addEventListener("change",function(){ cfg.resetHide=rhEl.checked; saveCfg() }) }
 var rcEl=document.getElementById("resetClick");
 if(rcEl){ rcEl.checked=!!cfg.resetClick; rcEl.addEventListener("change",function(){ cfg.resetClick=rcEl.checked; saveCfg() }) }
+document.getElementById("forceSync").addEventListener("click",function(){
+  forceSyncAll();
+});
 document.getElementById("reset").addEventListener("click",function(){
   if(!confirm("Сбросить все цвета и таймеры?"))return;
   sndStopAll(); clearMyGreen();
