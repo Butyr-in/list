@@ -143,7 +143,7 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 <script>
 (function(){
 "use strict";
-var K_ROWS="rst.rows.v1", K_CFG="rst.cfg.v1", K_TOUCH="rst.touch.v1";
+var K_ROWS="rst.rows.v1", K_CFG="rst.cfg.v1", K_TOUCH="rst.touch.v1", K_TOMBS="rst.tombs.v1";
 var cfg=Object.assign({
   gm:30,rm:30,ym:5,
   cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",
@@ -158,7 +158,7 @@ var rows=read(K_ROWS)||{};
 var touchAt=read(K_TOUCH)||{};
 var pendAt={}, letters=[], lCons=0, keepVis={}, keptColor={}, cq=null, sayT=null;
 var frozenOrder=null, orderDirty=true;
-var els={}, offset=0, sse=null, errs=0, dirty={}, gone={}, pushing=false, again=false, lastSync=0, pullTimer=null;
+var els={}, offset=0, sse=null, errs=0, dirty={}, gone=read("rst.gone.v1")||{}, pushing=false, again=false, lastSync=0, pullTimer=null;
 var sessionStart=Date.now(), statGreen=0, statRed=0;
 
 function read(k){try{var s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
@@ -1072,9 +1072,10 @@ function hdrs(extra){
 function rowToSb(r){return {id:r.id,name:r.name,limit:r.limit||null,state:r.state,expires_at:r.expiresAt,pos:r.pos||0,updated_at:r.updatedAt,deleted:false}}
 function sbToRow(x){var r=norm({id:x.id,name:x.name,limit:x.limit,state:x.state,expiresAt:x.expires_at,pos:x.pos,updatedAt:x.updated_at});r.deleted=!!x.deleted;return r}
 
-var tombs={}, firstData=false;
+var tombs=read(K_TOMBS)||{}, firstData=false;
+function saveTombs(){ try{ localStorage.setItem(K_TOMBS,JSON.stringify(tombs)) }catch(e){} }
 function dropRow(id,at){
-  if(at&&(!tombs[id]||at>tombs[id])) tombs[id]=at;
+  if(at&&(!tombs[id]||at>tombs[id])){ tombs[id]=at; saveTombs(); }
   if(!rows[id]) return false;
   delete rows[id]; dirty[id]=0; delete dirty[id];
   return true;
@@ -1139,12 +1140,13 @@ function scheduleSync(){
      if(!payload.length){pushing=false;if(again)scheduleSync();return};
      return fetch(tbl(),{method:"POST",headers:hdrs({Prefer:"resolution=merge-duplicates,return=representation"}),body:JSON.stringify(payload)})
        .then(function(r){ if(!r.ok) throw 0; return r.json() })
-       .then(function(list){ errs=0; applyRows(list); lastSync=Date.now(); status("Синхронизировано "+new Date().toLocaleTimeString()); });
+       .then(function(list){ errs=0; applyRows(list); lastSync=Date.now(); try{ localStorage.removeItem("rst.gone.v1") }catch(e){} status("Синхронизировано "+new Date().toLocaleTimeString()); });
    })
    .catch(function(){
      errs++;
      out.forEach(function(r){dirty[r.id]=1});
      del.forEach(function(d){gone[d]=1});
+     try{ localStorage.setItem("rst.gone.v1",JSON.stringify(gone)) }catch(e){}
      status("Нет связи — правки ждут в очереди");
    })
    .then(function(){ pushing=false; if(again)scheduleSync(); });
