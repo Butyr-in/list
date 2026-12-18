@@ -54,13 +54,18 @@ button:hover{background:#232b35}
 .limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding-left:4px;padding-right:4px;min-width:44px;justify-self:center}
 @media (hover:hover){
   .row:hover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}
-  .name:hover,.limit:hover{background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
-  .name.editing:hover,.limit.editing:hover{background:#0b0e12;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .name:hover,.limit:hover,.del:hover,.restore:hover{background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
+  .name.editing:hover,.limit.editing:hover{background:#0b0e12;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 }
 .timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);text-align:right;opacity:.8;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
 .del{background:transparent;border:0;color:#6b7683;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
 .del:hover{color:#ef4444;background:transparent}
+.row.pending{opacity:.45;transition:opacity .15s}
+.row.pending .del{display:none}
+.restore{display:none;background:transparent;border:0;color:#9fd8a4;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;cursor:pointer;align-items:center;justify-content:center}
+.restore:hover{background:rgba(159,216,164,.12)}
+.row.pending .restore{display:inline-flex}
 .right{display:flex;align-items:center;gap:2px;justify-self:end;min-width:0}
 .empty{color:#5b6673;font-size:var(--nfs,15px);font-weight:var(--nfw,400);padding:14px 4px}
 .empty-name{color:var(--ncol,#e6e8eb)}
@@ -158,6 +163,7 @@ var touchAt=read(K_TOUCH)||{};
 var pendAt={}, letters=[], lCons=0, keepVis={}, keptColor={}, cq=null, sayT=null;
 var frozenOrder=null, orderDirty=true;
 var els={}, offset=0, sse=null, errs=0, dirty={}, gone=read("rst.gone.v1")||{}, pushing=false, again=false, lastSync=0, pullTimer=null;
+var pendingDel={};
 var sessionStart=Date.now(), statGreen=0, statRed=0;
 
 function read(k){try{var s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
@@ -321,10 +327,13 @@ function makeRow(id){
   t.className="timer";
   var d=document.createElement("button");
   d.className="del"; d.textContent="✖"; d.title="удалить";
-  d.addEventListener("click",function(e){ e.stopPropagation(); removeRow(id) });
+  d.addEventListener("click",function(e){ e.stopPropagation(); pendingDel[id]=1; render(); });
+  var rBtn=document.createElement("button");
+  rBtn.className="restore"; rBtn.textContent="⟳"; rBtn.title="отменить удаление";
+  rBtn.addEventListener("click",function(e){ e.stopPropagation(); delete pendingDel[id]; render(); });
 
   var right=document.createElement("div"); right.className="right";
-  right.appendChild(t); right.appendChild(d);
+  right.appendChild(t); right.appendChild(d); right.appendChild(rBtn);
   el.appendChild(inp); el.appendChild(lim); el.appendChild(right);
   autoSize(inp);
   autoSize(lim);
@@ -657,6 +666,7 @@ function render(){
       if(el.classList.contains("grp")!==mark){ el.classList.toggle("grp",mark); el._pk=null }
       prevG=gk;
       el.style.display="";
+      el.classList.toggle("pending",!!pendingDel[id]);
       var editing=el.querySelector(".editing");
       if(!editing) listEl.appendChild(el);
       shown++;
@@ -880,6 +890,12 @@ function resetTimer(id){
   var r=rows[id]; if(!r||!r.state)return;
   r.expiresAt=now()+dur(r.state); touch(r); render();
 }
+function commitPendingDel(){
+  var ids=Object.keys(pendingDel);
+  if(!ids.length) return;
+  pendingDel={};
+  ids.forEach(function(id){ if(rows[id]) removeRow(id); });
+}
 function removeRow(id){
   sndStop(id);
   unmarkMyGreen(id);
@@ -1091,6 +1107,7 @@ function dropRow(id,at){
 function applyRows(list){
   if(!list||!list.length)return;
   list.forEach(function(x){
+    if(pendingDel[x.id]) return;
     var r=sbToRow(x), cur=rows[r.id];
     if(r.deleted){
       sndStop(r.id); unmarkMyGreen(r.id);
@@ -1374,6 +1391,7 @@ searchEl.addEventListener("keydown",function(e){
   if(e.key!=="Enter")return;
   e.preventDefault();
   var val=this.value.trim(); if(!val)return;
+  commitPendingDel();
   if(addRow(val,this)){
     this.value = "";
     setCq(null);
@@ -1554,6 +1572,7 @@ function pipCss(){
     ".crow.red{--tint:var(--c-red,#ef4444);border-color:var(--c-red-border,rgba(239,68,68,.45))}",
     ".crow.yellow{--tint:var(--c-yellow,#eab308);border-color:var(--c-yellow-border,rgba(234,179,8,.45))}",
     ".crow.kept{box-shadow:inset 3px 0 0 var(--kept-color, #7a6a3a)}",
+    ".crow.pending{opacity:.45}",
     ".crow>*{position:relative;z-index:1}",
     ".cname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
     ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center;opacity:1}",
@@ -1784,6 +1803,7 @@ function renderCompact(){
     var gk=grpKey(r.name);
     var mark=!!cfg.grp && i>0 && gk!==prevG;
     if(el.classList.contains("grp")!==mark){ el.classList.toggle("grp",mark); el._pk=null }
+    el.classList.toggle("pending",!!pendingDel[id]);
     prevG=gk;
     var nm=el.querySelector(".cname");
     if(nm.textContent!==r.name) nm.textContent=r.name;
@@ -1969,6 +1989,7 @@ document.addEventListener("click",function(e){
       if (rows[i].style.display !== "none") { lastVisible = rows[i]; break; }
     }
     if (!lastVisible || e.clientY > lastVisible.getBoundingClientRect().bottom) {
+      commitPendingDel();
       if(searchEl.value){ searchEl.value=""; }
       doReset("click");
     }
@@ -1977,13 +1998,14 @@ document.addEventListener("click",function(e){
 
 window.addEventListener("blur",function(){
   if(limitPanel) closeLimitPanel();
+  commitPendingDel();
   flushPending();
   doReset("blur");
   undoStack.length = 0;
   redoStack.length = 0;
 });
 document.addEventListener("visibilitychange",function(){
-  if(document.visibilityState==="hidden"){ flushPending(); doReset("hide"); }
+  if(document.visibilityState==="hidden"){ commitPendingDel(); flushPending(); doReset("hide"); }
 });
 window.addEventListener("pagehide",flushPending);
 
