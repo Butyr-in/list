@@ -474,13 +474,19 @@ function emptyText(){
   if(cq) return checkQuery(cq);
   if(letters.length) return checkQuery(letterLabel());
   if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
-    var hasOther=Object.keys(rows).some(function(id){
-      var r=rows[id];
-      return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
-    });
-    if(hasOther) return "Нет по фильтру лимитов";
-    if(cfg.limitFilter.length===0) return "Нет столов без лимита";
-    return "Нет столов с выбранными лимитами";
+    var allL=getAllLimits();
+    var isAll=Array.isArray(cfg.limitFilter)&&allL.length&&
+      allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 });
+    if(isAll){ /* фильтр фактически не активен — идём дальше */ }
+    else {
+      var hasOther=Object.keys(rows).some(function(id){
+        var r=rows[id];
+        return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
+      });
+      if(hasOther) return "Нет по фильтру лимитов";
+      if(cfg.limitFilter.length===0) return "Нет столов без лимита";
+      return "Нет столов с выбранными лимитами";
+    }
   }
   if(cfg.onlyColored) return "Нет объектов с цветом";
   if(cfg.hideStale) return "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин";
@@ -636,6 +642,13 @@ function toggleStale(){
   cfg.hideStale=!cfg.hideStale; orderDirty=true; saveCfg(); syncStaleUI(); render(); renderCompact();
 }
 function render(){
+  if(Array.isArray(cfg.limitFilter)){
+    var allL=getAllLimits();
+    if(allL.length && cfg.limitFilter.length>=allL.length &&
+       allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 })){
+      cfg.limitFilter=null; saveCfg();
+    }
+  }
   var ids=currentOrder();
   var shown=0, prevG=null;
   ids.forEach(function(id){
@@ -1758,6 +1771,13 @@ function pipBind(){
 }
 function renderCompact(){
   if(!pipDoc||!pipOpen) return;
+  if(Array.isArray(cfg.limitFilter)){
+    var allL=getAllLimits();
+    if(allL.length && cfg.limitFilter.length>=allL.length &&
+       allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 })){
+      cfg.limitFilter=null; saveCfg();
+    }
+  }
   var list=pipDoc.getElementById("clist");
   if(!list) return;
   var em=pipDoc.getElementById("cempty");
@@ -1808,11 +1828,18 @@ function renderCompact(){
     if(cq){ d.innerHTML=checkQ(cq); }
     else if(letters.length){ d.innerHTML=checkQ(letterLabel()); }
     else if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
-      var hasOther=Object.keys(rows).some(function(id){
-        var r=rows[id];
-        return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
-      });
-      d.textContent=hasOther ? "Нет по фильтру лимитов" : (cfg.limitFilter.length===0 ? "Нет столов без лимита" : "Нет столов с выбранными лимитами");
+      var allL=getAllLimits();
+      var isAll=Array.isArray(cfg.limitFilter)&&allL.length&&
+        allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 });
+      if(!isAll){
+        var hasOther=Object.keys(rows).some(function(id){
+          var r=rows[id];
+          return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
+        });
+        d.textContent=hasOther ? "Нет по фильтру лимитов" : (cfg.limitFilter.length===0 ? "Нет столов без лимита" : "Нет столов с выбранными лимитами");
+      } else {
+        d.textContent="Ничего не найдено";
+      }
     }
     else if(cfg.onlyColored){ d.textContent="Нет объектов с цветом"; }
     else if(cfg.hideStale){ d.textContent="Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин"; }
