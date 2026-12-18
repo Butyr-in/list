@@ -466,6 +466,9 @@ function emptyText(){
       }
       return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
     }
+    if(p.limit){
+      return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+p.limit+'</span>, нажмите Enter, чтобы добавить';
+    }
     return 'Нет «<span class="empty-name">'+q+'</span>», нажмите Enter, чтобы добавить';
   }
   if(cq) return checkQuery(cq);
@@ -1794,6 +1797,9 @@ function renderCompact(){
           return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть — Enter: изменить лимит на <span class="empty-name">'+p.limit+'</span>';
         }
         return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
+      }
+      if(p.limit){
+        return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+p.limit+'</span>, Enter — добавить';
       }
       return 'Нет «<span class="empty-name">'+q+'</span>», Enter — добавить';
     }
