@@ -1164,6 +1164,12 @@ function scheduleSync(){
      out.forEach(function(r){ var u=Math.max(Number(r.updated_at)||0,(sv[r.id]||0)+1); if(u!==r.updated_at){ r.updated_at=u; if(rows[r.id]) rows[r.id].updatedAt=u } payload.push(r) });
      del.forEach(function(id){ payload.push({id:id,name:"",limit:null,state:null,expires_at:null,updated_at:Math.max(t,(sv[id]||0)+1),deleted:true}) });
      if(!payload.length){pushing=false;if(again)scheduleSync();return};
+     var ALL_KEYS = ["id","name","limit","state","expires_at","pos","updated_at","deleted"];
+     payload = payload.map(function(row){
+       var out = {};
+       ALL_KEYS.forEach(function(k){ out[k] = (k in row) ? row[k] : null; });
+       return out;
+     });
      return fetch(tbl(),{method:"POST",headers:hdrs({Prefer:"resolution=merge-duplicates,return=representation"}),body:JSON.stringify(payload)})
        .then(function(r){ if(!r.ok) throw 0; return r.json() })
        .then(function(list){ errs=0; applyRows(list); lastSync=Date.now(); try{ localStorage.removeItem("rst.gone.v1") }catch(e){} status("Синхронизировано "+new Date().toLocaleTimeString()); });
