@@ -456,8 +456,22 @@ function compactSay(msg){
 }
 function emptyText(){
   if(!Object.keys(rows).length) return "Пусто. Добавьте стол сверху.";
-  if(cq) return 'Нет «<span class="empty-name">'+cq+'</span>», нажмите Enter, чтобы добавить';
-  if(letters.length) return 'Нет «<span class="empty-name">'+letterLabel()+'</span>», нажмите Enter, чтобы добавить';
+  if(cq){
+    var p=parseLimitInput(cq);
+    var exId=p.limit?findByName(p.name):null;
+    if(exId && rows[exId] && rows[exId].limit!==p.limit){
+      return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+(rows[exId].limit||"NL")+'</span> уже есть — нажмите Enter, чтобы изменить лимит на <span class="empty-name">'+p.limit+'</span>';
+    }
+    return 'Нет «<span class="empty-name">'+cq+'</span>», нажмите Enter, чтобы добавить';
+  }
+  if(letters.length){
+    var p2=parseLimitInput(letterLabel());
+    var exId2=p2.limit?findByName(p2.name):null;
+    if(exId2 && rows[exId2] && rows[exId2].limit!==p2.limit){
+      return 'Стол <span class="empty-name">'+p2.name+'</span> <span class="empty-name">'+(rows[exId2].limit||"NL")+'</span> уже есть — нажмите Enter, чтобы изменить лимит на <span class="empty-name">'+p2.limit+'</span>';
+    }
+    return 'Нет «<span class="empty-name">'+letterLabel()+'</span>», нажмите Enter, чтобы добавить';
+  }
   if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
     if(cfg.limitFilter.length===0) return "Нет столов без лимита";
     return "Нет столов с выбранными лимитами";
@@ -1529,7 +1543,7 @@ function pipCss(){
     ".crow.kept{box-shadow:inset 3px 0 0 var(--kept-color, #7a6a3a)}",
     ".crow>*{position:relative;z-index:1}",
     ".cname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
-    ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--ncol,#e6e8eb);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center}",
+    ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center;opacity:1}",
     ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ncol,#e6e8eb);min-width:30px;text-align:right;opacity:.8;justify-self:end}",
     ".ctime:empty{display:none}",
     ".cempty{color:#5b6673;font-size:var(--cnfs,15px);font-weight:var(--nfw,400);padding:8px 4px}",
@@ -1758,6 +1772,7 @@ function renderCompact(){
       limEl.style.display=cfg.showLimit?"":"none";
       var lv=r.limit||"NL";
       if(limEl.textContent!==lv) limEl.textContent=lv;
+      limEl.style.color=(r.limit?"var(--ncol,#e6e8eb)":"#5b6673");
     }
     if(list.children[idx]!==el) list.insertBefore(el, list.children[idx]||null);
     idx++;
@@ -1767,11 +1782,23 @@ function renderCompact(){
   }
   if(!ids.length){
     var d=pipDoc.createElement("div"); d.id="cempty"; d.className="cempty";
-    d.innerHTML = letters.length
-      ? 'Нет «<span class="empty-name">'+letterLabel()+'</span>», Enter — добавить'
-      : (cfg.limitFilter!==null&&cfg.limitFilter!==undefined ? "Нет по фильтру лимитов"
-        : (cfg.onlyColored ? "Нет объектов с цветом"
-        : (cfg.hideStale ? "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин" : "Пусто")));
+    var cqP=null;
+    if(cq) cqP=parseLimitInput(cq);
+    else if(letters.length) cqP=parseLimitInput(letterLabel());
+    var exId=cqP&&cqP.limit?findByName(cqP.name):null;
+    if(exId && rows[exId] && rows[exId].limit!==cqP.limit){
+      d.innerHTML='Стол <span class="empty-name">'+cqP.name+'</span> <span class="empty-name">'+(rows[exId].limit||"NL")+'</span> уже есть — Enter: изменить лимит на <span class="empty-name">'+cqP.limit+'</span>';
+    }else if(letters.length){
+      d.innerHTML='Нет «<span class="empty-name">'+letterLabel()+'</span>», Enter — добавить';
+    }else if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
+      d.textContent="Нет по фильтру лимитов";
+    }else if(cfg.onlyColored){
+      d.textContent="Нет объектов с цветом";
+    }else if(cfg.hideStale){
+      d.textContent="Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин";
+    }else{
+      d.textContent="Пусто";
+    }
     list.appendChild(d);
   }
   tickCompact(now());
