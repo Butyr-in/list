@@ -124,7 +124,7 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="showLimit" type="checkbox" style="width:auto"> Показывать лимит</label>
 
   <div class="grp-h">Поведение и фильтры</div>
-  <label>Порядок <select id="sortMode"><option value="name">А–Я</option><option value="name_desc">Я–А</option><option value="recent">свежие сверху</option></select></label>
+  <label>Порядок <select id="sortMode"><option value="name">А–Я</option><option value="recent">свежие сверху</option></select></label>
   <label>Скрывать неактивные, мин <input id="staleMin" type="number" min="5" max="1440" step="5"></label>
   <label>Раскладка поиска <select id="layout"><option value="any">любая</option><option value="en">только английская</option><option value="ru">только русская</option></select></label>
   <label><input id="cap" type="checkbox" style="width:auto"> Названия с заглавной буквы</label>
@@ -1492,17 +1492,15 @@ document.addEventListener("click",function(e){
   if(limitPanel && !limitPanel.contains(e.target) && e.target.id!=="limitBtn") closeLimitPanel();
 });
 var smEl=document.getElementById("sortMode");
-var MODES=["name","name_desc","recent"];
+var MODES=["name","recent"];
 function syncSortUI(){
   var m=MODES.indexOf(cfg.sort)<0?"name":cfg.sort;
   if(smEl) smEl.value=m;
   var b=document.getElementById("sortBtn");
   if(b){
-    b.textContent=(m==="name_desc"?"Я–А":(m==="recent"?"⏱":"А–Я"));
+    b.textContent=(m==="recent"?"⏱":"А–Я");
     b.className="az";
-    b.title=(m==="name_desc"?"По алфавиту Я–А — нажмите: свежие сверху"
-      :(m==="recent"?"Свежие сверху — нажмите: А–Я"
-      :"По алфавиту А–Я — нажмите: Я–А"));
+    b.title=(m==="recent"?"Свежие сверху — нажмите: А–Я":"По алфавиту А–Я — нажмите: свежие сверху");
   }
   if(pipDoc) syncCompactSort();
 }
