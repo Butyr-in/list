@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>T</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
 :root{color-scheme:dark}
 html,body{scrollbar-width:none;-ms-overflow-style:none}
@@ -669,7 +670,7 @@ function render(){
       el.style.display="";
       el.classList.toggle("pending",!!pendingDel[id]);
       var editing=el.querySelector(".editing");
-      if(!editing && el.parentNode!==listEl) listEl.appendChild(el);
+      if(!editing) listEl.appendChild(el);
       shown++;
     }
     else el.style.display="none";
@@ -691,14 +692,14 @@ function orderCmp(a,b){
   var ra=rowRank(rows[a]), rb=rowRank(rows[b]);
   if(ra!==rb) return ra-rb;
   if(cfg.sort==="recent"){
-    var ta=Number(touchAt[a])||0, tb=Number(touchAt[b])||0;
-    if(ta!==tb) return tb-ta;
+    var pa=Number(rows[a].pos)||0, pb=Number(rows[b].pos)||0;
+    if(pa!==pb) return pb-pa;
   }
   var c=nat(rows[a].name,rows[b].name);
   return cfg.sort==="name_desc"?-c:c;
 }
 function currentOrder(){
-  if(orderDirty || !frozenOrder){
+  if(orderDirty || !frozenOrder || cfg.sort==="recent"){
     frozenOrder = Object.keys(rows).sort(orderCmp);
     orderDirty = false;
     return frozenOrder;
@@ -957,6 +958,7 @@ function addRow(rawInput,srcEl){
   rows[r.id]=r;
   keepVis[r.id]=1;
   touch(r);
+  orderDirty=true;
   status("Стол добавлен"+(limit?" ("+limit+")":""));
   render();
   return true;
