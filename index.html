@@ -15,24 +15,27 @@ body{margin:0;width:100%;max-width:none;height:100vh;display:flex;flex-direction
 #list::-webkit-scrollbar{width:0;height:0;display:none}
 footer{flex:0 0 auto}
 header{display:flex;gap:8px;margin-bottom:10px;width:100%}
-header input{flex:1;min-width:0}
+header input{flex:1;min-width:0;height:40px;padding:0 12px;box-sizing:border-box}
 input,button{font:inherit;color:inherit}
 input{background:#171b21;border:1px solid #262d36;border-radius:10px;padding:10px 12px;outline:none}
-input:focus{border-color:#3a4655}
-button{background:#1b2129;border:1px solid #2a323c;border-radius:10px;padding:10px 12px;cursor:pointer}
+input:focus{border-color:#3a4655}#cfgBtn{...}
+button{background:#1b2129;border:1px solid #2a323c;border-radius:10px;padding:10px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 button:hover{background:#232b35}
-#sortBtn{flex:0 0 auto;min-width:56px;padding:10px 8px;letter-spacing:.5px}
-#pipBtn{flex:0 0 auto;padding:10px 10px;font-size:15px;line-height:1;color:#8b95a1}
+#sortBtn{flex:0 0 auto;width:40px;height:40px;padding:0;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center}
+#pipBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
 #pipBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
-#staleBtn,#onlyBtn{flex:0 0 auto;padding:10px 10px;font-size:15px;line-height:1;color:#8b95a1}
+#staleBtn,#onlyBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
+#onlyBtn{font-size:14px}
 #staleBtn.on,#onlyBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
-#limitBtn{flex:0 0 auto;padding:10px 8px;font-size:13px;letter-spacing:.5px;color:#8b95a1}
+#limitBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;letter-spacing:0;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
+#cfgBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
 #limitBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 .chip{display:none;flex:0 0 auto;padding:10px 9px;font-size:13px;line-height:1;color:#e6e8eb;background:#243040;border:1px solid #3a4655;border-radius:10px;cursor:pointer;letter-spacing:.5px}
 .chip.byp,#onlyBtn.byp{border-style:dashed;border-color:#7a6a3a;color:#e8cf8a}
 .chip.on{display:inline-block}
 #sortBtn.manual{color:#8b95a1}
-#sortBtn.az{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
+#sortBtn.az{color:#8b95a1}
+#sortBtn.az.recent{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 #panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;width:100%}
 #panel.on{display:flex}
 #panel label{display:flex;gap:6px;align-items:center;color:#9aa4b2}
@@ -90,9 +93,9 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 <body>
 <header>
   <input id="search" placeholder="Новый стол или поиск — Enter" autocomplete="off" style="flex:1;min-width:0">
-  <button id="limitBtn" title="Фильтр по лимитам">Лимиты</button>
-  <button id="sortBtn" title="Сортировка">А–Я</button>
-  <button id="onlyBtn" title="Показать только столы с цветом">◉</button>
+  <button id="limitBtn" title="Фильтр по лимитам">NL</button>
+  <button id="sortBtn" title="Сортировка">А</button>
+  <button id="onlyBtn" title="Показать только столы с цветом">🎨︎</button>
   <button id="pipBtn" title="Компактное окно">⧉</button>
   <button id="letterChip" class="chip" title="Поиск по первым буквам названия — Backspace убирает букву, пробел или Esc сбрасывают"></button>
   <button id="cfgBtn" title="Настройки">⚙</button>
@@ -1507,8 +1510,8 @@ function syncSortUI(){
   if(smEl) smEl.value=m;
   var b=document.getElementById("sortBtn");
   if(b){
-    b.textContent=(m==="recent"?"⏱":"А–Я");
-    b.className="az";
+    b.textContent=(m==="recent"?"⏱":"А");
+    b.className="az"+(m==="recent"?" recent":"");
     b.title=(m==="recent"?"Свежие сверху — нажмите: А–Я":"По алфавиту А–Я — нажмите: свежие сверху");
   }
   if(pipDoc) syncCompactSort();
@@ -1717,7 +1720,7 @@ function syncCompactSort(){
   if(!pipDoc) return;
   var b=pipDoc.getElementById("csort"); if(!b) return;
   var rec=cfg.sort==="recent";
-  b.textContent=rec?"⏱":"А–Я";
+  b.textContent=rec?"⏱":"А";
   b.className="csort"+(rec?" on":"");
   b.title=rec?"Свежие сверху — нажмите: по алфавиту":"По алфавиту — нажмите: свежие сверху";
 }
