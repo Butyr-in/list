@@ -1358,7 +1358,10 @@ function openLimitPanel(){
   }
   document.body.appendChild(box);
   var rc=btn.getBoundingClientRect();
-  box.style.left=Math.round(Math.max(4,Math.min(rc.left,window.innerWidth-170)))+"px";
+  var bw=box.offsetWidth||150;
+  var left=Math.round(rc.left+rc.width/2-bw/2);
+  left=Math.max(4,Math.min(left,window.innerWidth-bw-4));
+  box.style.left=left+"px";
   box.style.top=Math.round(rc.bottom+4)+"px";
   limitPanel=box;
 }
