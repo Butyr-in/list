@@ -18,7 +18,7 @@ header{display:flex;gap:8px;margin-bottom:10px;width:100%}
 header input{flex:1;min-width:0;height:40px;padding:0 12px;box-sizing:border-box}
 input,button{font:inherit;color:inherit}
 input{background:#171b21;border:1px solid #262d36;border-radius:10px;padding:10px 12px;outline:none}
-input:focus{border-color:#3a4655}#cfgBtn{...}
+input:focus{border-color:#3a4655}
 button{background:#1b2129;border:1px solid #2a323c;border-radius:10px;padding:10px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 button:hover{background:#232b35}
 #sortBtn{flex:0 0 auto;width:40px;height:40px;padding:0;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center}
@@ -650,13 +650,6 @@ function toggleStale(){
   cfg.hideStale=!cfg.hideStale; orderDirty=true; saveCfg(); syncStaleUI(); render(); renderCompact();
 }
 function render(){
-  if(Array.isArray(cfg.limitFilter)){
-    var allL=getAllLimits();
-    if(allL.length && cfg.limitFilter.length>=allL.length &&
-       allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 })){
-      cfg.limitFilter=null; saveCfg();
-    }
-  }
   var ids=currentOrder();
   var shown=0, prevG=null;
   ids.forEach(function(id){
@@ -1301,7 +1294,30 @@ function makeSuggest(input,doc,onPick){
     closeSoon:function(){ clearTimeout(blurT); blurT=setTimeout(close,140) }
   };
 }
-
+function fmtLimitFilterTitle(){
+  var f=cfg.limitFilter;
+  var all=getAllLimits();
+  if(f===null||f===undefined){
+    /* null = фильтр не активен, но если лимиты есть — трактуем как «выбраны все» */
+    if(!all.length) return "";
+    f=all;
+  }
+  if(!Array.isArray(f)||!f.length) return "";
+  if(!all.length) return "";
+  var inF={};
+  for(var i=0;i<f.length;i++) inF[f[i]]=1;
+  var parts=[], cur=[];
+  for(var k=0;k<all.length;k++){
+    var L=all[k];
+    if(inF[L]) cur.push(L);
+    else { if(cur.length){ parts.push(cur); cur=[] } }
+  }
+  if(cur.length) parts.push(cur);
+  return parts.map(function(g){
+    if(g.length===1) return g[0];
+    return g[0]+" - "+g[g.length-1];
+  }).join(", ");
+}
 /* ---------- UI: фильтр по лимитам ---------- */
 var limitPanel=null;
 function syncLimitUI(){
@@ -1313,6 +1329,7 @@ function syncLimitUI(){
   b.title=active
     ? (f.length===0?"Только столы без лимита":"Фильтр: "+f.join(", "))
     : "Фильтр по лимитам — все";
+  document.title=fmtLimitFilterTitle()||"\u200B";
 }
 function closeLimitPanel(){
   if(limitPanel&&limitPanel.parentNode) limitPanel.parentNode.removeChild(limitPanel);
@@ -1329,10 +1346,7 @@ function toggleLimitCheck(L,checked,allLimits){
     if(!checked&&i>=0) arr.splice(i,1);
     cfg.limitFilter=arr;
   }
-  if(cfg.limitFilter && cfg.limitFilter.length===allLimits.length &&
-     allLimits.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 })){
-    cfg.limitFilter=null;
-  }
+  /* не нормализуем «все → null» — чтобы заголовок показывал диапазон */
   saveCfg(); orderDirty=true;
   syncLimitUI(); render(); renderCompact();
 }
@@ -1801,13 +1815,6 @@ function pipBind(){
 }
 function renderCompact(){
   if(!pipDoc||!pipOpen) return;
-  if(Array.isArray(cfg.limitFilter)){
-    var allL=getAllLimits();
-    if(allL.length && cfg.limitFilter.length>=allL.length &&
-       allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 })){
-      cfg.limitFilter=null; saveCfg();
-    }
-  }
   var list=pipDoc.getElementById("clist");
   if(!list) return;
   var em=pipDoc.getElementById("cempty");
