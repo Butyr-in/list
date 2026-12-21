@@ -67,14 +67,14 @@ button:hover{background:#232b35}
 .row.kept .name{opacity:.85}
 #panel select{background:#171b21;border:1px solid #262d36;border-radius:8px;padding:6px 8px;color:inherit;font:inherit}
 .name{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;width:auto;min-width:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;field-sizing:content}.name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
-.limit{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:500;cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}.limit::placeholder{color:#5b6673;opacity:1}
+.limit{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}.limit::placeholder{color:#5b6673;opacity:1}
 .limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding:0 4px;height:100%;line-height:1;min-width:44px;justify-self:center}@media (hover:hover){
   .row:hover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}
   .name:hover,.limit:hover,.del:hover,.restore:hover{background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
   .name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
   #pipBtn:hover,#limitBtn:hover,#sortBtn:hover,#onlyBtn:hover,#cfgBtn:hover,#search:hover{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.28)}
 }
-.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);text-align:right;overflow:hidden;white-space:nowrap}
+.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);text-align:right;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
 .del{background:transparent;border:0;color:var(--ncol,#6b7683);padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
 .del:hover{color:#ef4444;background:transparent;opacity:1}.del:hover{color:#ef4444;background:transparent}
@@ -121,7 +121,7 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="showEnd" type="checkbox" style="width:auto"> Показывать окончание таймера</label>
   <div class="grp-h">Внешний вид</div>
 <label>Текст, px <input id="ncol" type="color" title="Цвет текста"> <input id="nfs" type="number" min="10" max="32" step="1" title="Размер текста"></label>  <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
-  <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="600">плотный</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
+  <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
 
   <div class="grp-h">Компактное окно</div>
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
@@ -1675,8 +1675,7 @@ function pipCss(){
     ".crow>*{position:relative;z-index:1}",
     ".cname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
     ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center;opacity:1}",
-    ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ncol,#e6e8eb);min-width:30px;text-align:right;opacity:.8;justify-self:end}",
-    ".ctime:empty{display:none}",
+    ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);min-width:30px;text-align:right;justify-self:end}",    ".ctime:empty{display:none}",
     ".cempty{color:#5b6673;font-size:var(--cnfs,15px);font-weight:var(--nfw,400);padding:8px 4px}",
     ".cempty .empty-name{color:var(--ncol,#e6e8eb)}",
     "#cstat{position:relative;flex:0 0 auto;min-height:18px;box-sizing:border-box;font-size:11px;color:#5b6673;padding:2px 6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;background:#0f1216;z-index:2;border-top:1px solid #1c222a}",
