@@ -36,16 +36,24 @@ button:hover{background:#232b35}
 #sortBtn.manual{color:#8b95a1}
 #sortBtn.az{color:#9fc2ff;border-color:#33507a;background:#1a2438}
 #sortBtn.az.recent{color:#8b95a1;border-color:#2a323c;background:#1b2129}
-#panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;width:100%}
+#panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;width:100%;user-select:none;-webkit-user-select:none}
 #panel.on{display:flex;max-height:70vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
 #panel.on::-webkit-scrollbar{width:0;height:0;display:none}
-#panel label{display:flex;gap:6px;align-items:center;color:#9aa4b2}
+#panel label{display:flex;gap:6px;align-items:center;color:#9aa4b2;user-select:none;-webkit-user-select:none}
 .grp-h{flex:1 1 100%;display:flex;align-items:center;gap:10px;color:#6b7683;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;white-space:nowrap}
-.grp-h::after{content:"";flex:1;height:1px;background:#262d36}
+.grp-h::after{content:"";flex:1;height:1px;background:#262d36}#panel input[type=number]{
+  width:44px;padding:6px 2px;text-align:center;
+  -moz-appearance:textfield;appearance:textfield;
+}
+#panel input[type=number]::-webkit-inner-spin-button,
+#panel input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .grp-h:first-child{margin-top:0}
 #panel input{width:74px;padding:6px 8px;border-radius:8px}
+#panel input[type=number]{width:48px}
 #panel input.wide{width:100%;flex:1 1 220px}
-#panel input[type=color]{width:38px;height:28px;padding:2px;border-radius:8px;cursor:pointer}
+#panel input[type=color]{width:24px;height:24px;padding:2px;border-radius:50%;cursor:pointer}
+#panel input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#panel input[type=color]::-webkit-color-swatch{border:none;border-radius:50%}
 #list{display:flex;flex-direction:column;gap:0;margin:0 -12px;position:relative;z-index:2;width:calc(100% + 24px)}
 .row{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:4px 12px;min-height:var(--rh,0);flex:0 0 auto;background:#151a20;border:0;border-bottom:1px solid #222932;border-radius:0;--a:0;--tint:transparent;cursor:pointer;user-select:none;width:100%}
 .row::before{content:"";position:absolute;inset:0;border-radius:0;pointer-events:none;background:var(--tint);opacity:var(--a,0)}
@@ -105,21 +113,17 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 </header>
 <div id="panel">
   <div class="grp-h">Цвета и таймеры</div>
-  <label>Зелёный, мин <input id="gm" type="number" min="1" step="1"></label>
-  <label>Красный, мин <input id="rm" type="number" min="1" step="1"></label>
-  <label>Жёлтый, мин <input id="ym" type="number" min="1" step="1"></label>
-  <label>Цвет ЛКМ <input id="cgreen" type="color"></label>
-  <label>Цвет ПКМ <input id="cred" type="color"></label>
-  <label>Цвет колеса <input id="cyellow" type="color"></label>
-
+  <label>ЛКМ, мин <input id="gm" type="number" min="1" step="1"> <input id="cgreen" type="color" title="Цвет ЛКМ"></label>
+  <label>ПКМ, мин <input id="rm" type="number" min="1" step="1"> <input id="cred" type="color" title="Цвет ПКМ"></label>
+  <label>СКМ, мин <input id="ym" type="number" min="1" step="1"> <input id="cyellow" type="color" title="Цвет колеса"></label>
+  <label><input id="digits" type="checkbox" style="width:auto"> Показывать минуты</label>
+  <label><input id="showEnd" type="checkbox" style="width:auto"> Показывать окончание таймера</label>
   <div class="grp-h">Внешний вид</div>
   <label>Ширина, px <input id="w" type="number" min="360" max="2400" step="20"></label>
   <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
   <label>Шрифт, px <input id="nfs" type="number" min="10" max="32" step="1"></label>
   <label>Цвет названия <input id="ncol" type="color"></label>
   <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="600">плотный</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
-  <label><input id="digits" type="checkbox" style="width:auto"> Показывать минуты</label>
-  <label><input id="showEnd" type="checkbox" style="width:auto"> Показывать окончание таймера</label>
 
   <div class="grp-h">Компактное окно</div>
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
