@@ -22,13 +22,12 @@ input:focus{border-color:#3a4655}
 button{background:#1b2129;border:1px solid #2a323c;border-radius:10px;padding:10px 12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 button:hover{background:#232b35}
 #sortBtn{flex:0 0 auto;width:40px;height:40px;padding:0;letter-spacing:0;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
-#pipBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
-#pipBtn.on{color:#9fc2ff;border-color:#33507a;background:#1a2438}
+#pipBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:19px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}#pipBtn.on{color:#9fc2ff;border-color:#33507a;background:#1a2438}
 #staleBtn,#onlyBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
 #onlyBtn{font-size:14px}
 #staleBtn.on,#onlyBtn.on{color:#9fc2ff;border-color:#33507a;background:#1a2438}
 #limitBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;letter-spacing:0;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center;font-weight:700}
-#cfgBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
+#cfgBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center;font-weight:700;text-shadow:0 0 .5px currentColor,0 0 .5px currentColor}
 #cfgBtn.on{color:#9fc2ff;border-color:#33507a;background:#1a2438}
 #limitBtn.on{color:#9fc2ff;border-color:#33507a;background:#1a2438}
 .chip{display:none;flex:0 0 auto;padding:10px 9px;font-size:13px;line-height:1;color:#e6e8eb;background:#243040;border:1px solid #3a4655;border-radius:10px;cursor:pointer;letter-spacing:.5px}
@@ -62,7 +61,9 @@ button:hover{background:#232b35}
 .limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding:0 4px;height:100%;line-height:1;min-width:44px;justify-self:center}@media (hover:hover){
   .row:hover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}
   .name:hover,.limit:hover,.del:hover,.restore:hover{background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
-  .name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}}
+  .name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
+  #pipBtn:hover,#limitBtn:hover,#sortBtn:hover,#onlyBtn:hover,#cfgBtn:hover{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.28)}
+}
 .timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);text-align:right;opacity:.8;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
 .del{background:transparent;border:0;color:#6b7683;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
@@ -94,7 +95,7 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 <body>
 <header>
   <input id="search" placeholder="Новый стол или поиск — Enter" autocomplete="off" style="flex:1;min-width:0">
-  <button id="pipBtn" title="Компактное окно">⧉</button>
+  <button id="pipBtn" title="Компактное окно">◲</button>
   <button id="limitBtn" title="Фильтр по лимитам">NL</button>
   <button id="sortBtn" title="Сортировка">А</button>
   <button id="onlyBtn" title="Показать только столы с цветом">🎨︎</button>
