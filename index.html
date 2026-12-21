@@ -74,11 +74,11 @@ button:hover{background:#232b35}
 }
 .timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);text-align:right;opacity:.8;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
-.del{background:transparent;border:0;color:#6b7683;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center}
-.del:hover{color:#ef4444;background:transparent}
+.del{background:transparent;border:0;color:var(--ncol,#6b7683);padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
+.del:hover{color:#ef4444;background:transparent;opacity:1}.del:hover{color:#ef4444;background:transparent}
 .row.pending{opacity:.45;transition:opacity .15s}
 .row.pending .del{display:none}
-.restore{display:none;background:transparent;border:0;color:#9fd8a4;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;cursor:pointer;align-items:center;justify-content:center}
+.restore{display:none;background:transparent;border:0;color:#9fd8a4;padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;cursor:pointer;align-items:center;justify-content:center;font-weight:700}
 .restore:hover{background:rgba(159,216,164,.12)}
 .row.pending .restore{display:inline-flex}
 .right{display:flex;align-items:center;gap:2px;justify-self:end;min-width:0}
@@ -1000,8 +1000,9 @@ function paintRow(el,state,a){
   } else {
     el.style.removeProperty("--kept-color");
   }
+  el.classList.remove("green","red","yellow");
   if(state&&a>0){
-    el.className=base+" "+state;
+    el.classList.add(state);
     el.style.setProperty("--a",a.toFixed(3));
     var hex = state==="green" ? cfg.cgreen : (state==="red" ? cfg.cred : cfg.cyellow);
     var hexToRgb = function(hex) {
@@ -1011,7 +1012,6 @@ function paintRow(el,state,a){
     var c = hexToRgb(hex);
     el.style.borderColor="rgba("+c+","+(0.45*a).toFixed(3)+")";
   }else{
-    el.className=base;
     el.style.setProperty("--a","0");
     el.style.borderColor="";
   }
@@ -1968,7 +1968,8 @@ function tickCompact(t){
     var key=(st||"-")+"|"+a.toFixed(2)+"|"+gq+"|"+(kp?1:0);
     if(el._pk!==key){
       el._pk=key;
-      el.className="crow"+(gq?" grp":"")+(kp?" kept":"")+(st?" "+st:"");
+      el.classList.remove("green","red","yellow");
+      if(st) el.classList.add(st);
       el.style.setProperty("--a",a.toFixed(3));
       if(kp && keptColor[id]) {
         var cHex = keptColor[id] === "green" ? cfg.cgreen : (keptColor[id] === "red" ? cfg.cred : cfg.cyellow);
