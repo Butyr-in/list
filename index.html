@@ -130,8 +130,6 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="showLimit" type="checkbox" style="width:auto"> Показывать лимит</label>
 
   <div class="grp-h">Поведение и фильтры</div>
-  <label>Порядок <select id="sortMode"><option value="name">А–Я</option><option value="recent">свежие сверху</option></select></label>
-  <label>Скрывать неактивные, мин <input id="staleMin" type="number" min="5" max="1440" step="5"></label>
   <label>Раскладка поиска <select id="layout"><option value="any">любая</option><option value="en">только английская</option><option value="ru">только русская</option></select></label>
   <label><input id="cap" type="checkbox" style="width:auto"> Названия с заглавной буквы</label>
 
@@ -163,7 +161,7 @@ var cfg=Object.assign({
   gm:30,rm:30,ym:5,
   cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",
   digits:false,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
-  sort:"name",staleMin:60,hideStale:false,onlyColored:false,
+  sort:"name",onlyColored:false,
   sound:false,cap:false,sbUrl:"",sbKey:"",
   resetBlur:true,resetHide:true,resetClick:true,
   cstat:true,sndYellow:true,
@@ -455,11 +453,7 @@ function passColor(r){
   return !!(r&&(r.state||keepVis[r.id]))
 }
 function passStale(id,r){
-  if(!cfg.hideStale) return true;
-  var mins=Number(cfg.staleMin); if(!(mins>=1)) mins=60;
-  var last=Math.max(Number(touchAt[id])||0,Number(pendAt[id])||0,Number(r.updatedAt)||0,
-    (r.state&&r.expiresAt)?Number(r.expiresAt):0);
-  return now()-last<=mins*60000;
+  return true;
 }
 function passCq(r){
   if(!cq) return true;
@@ -506,9 +500,7 @@ function emptyText(){
   if(letters.length) return checkQuery(letterLabel());
   var staleMin = Math.round(Number(cfg.staleMin)||60);
   var actLabel = "";
-  if(cfg.onlyColored && cfg.hideStale) actLabel = "активных за "+staleMin+" мин";
-  else if(cfg.onlyColored) actLabel = "активных";
-  else if(cfg.hideStale) actLabel = "активных за "+staleMin+" мин";
+  if(cfg.onlyColored) actLabel = "активных";
   var hasLimFilter = cfg.limitFilter!==null&&cfg.limitFilter!==undefined;
   if(hasLimFilter){
     var allL=getAllLimits();
@@ -685,9 +677,7 @@ function syncOnlyUI(){
 function toggleOnly(){
   cfg.onlyColored=!cfg.onlyColored; orderDirty=true; saveCfg(); syncOnlyUI(); syncFilterUI(); render(); renderCompact();
 }
-function toggleStale(){
-  cfg.hideStale=!cfg.hideStale; orderDirty=true; saveCfg(); syncStaleUI(); render(); renderCompact();
-}
+function toggleStale(){}
 function render(){
   var ids=currentOrder();
   var shown=0, prevG=null;
@@ -1545,7 +1535,6 @@ if(cstatEl){
 }
 bindCfg("nfs","nfs",true,10,32);
 bindCfg("ncol","ncol",false);bindCfg("nfw","nfw",false);
-bindCfg("staleMin","staleMin",true,5,1440);
 (function(){
   var el=document.getElementById("layout");
   if(!el) return;
@@ -1579,11 +1568,9 @@ applyLook();
 document.addEventListener("click",function(e){
   if(limitPanel && !limitPanel.contains(e.target) && e.target.id!=="limitBtn") closeLimitPanel();
 });
-var smEl=document.getElementById("sortMode");
 var MODES=["name","recent"];
 function syncSortUI(){
   var m=MODES.indexOf(cfg.sort)<0?"name":cfg.sort;
-  if(smEl) smEl.value=m;
   var b=document.getElementById("sortBtn");
   if(b){
     b.textContent=(m==="recent"?"⏱":"А");
@@ -1599,9 +1586,6 @@ function setSort(next){
   flushPending();
   cfg.sort=next; orderDirty=true;
   saveCfg(); syncSortUI(); render();
-}
-if(smEl){
-  smEl.addEventListener("change",function(){ setSort(smEl.value) });
 }
 var sortBtn=document.getElementById("sortBtn");
 if(sortBtn){
@@ -1952,9 +1936,7 @@ function renderCompact(){
     else {
       var staleMinC = Math.round(Number(cfg.staleMin)||60);
       var actLabelC = "";
-      if(cfg.onlyColored && cfg.hideStale) actLabelC = "активных за "+staleMinC+" мин";
-      else if(cfg.onlyColored) actLabelC = "активных";
-      else if(cfg.hideStale) actLabelC = "активных за "+staleMinC+" мин";
+      if(cfg.onlyColored) actLabelC = "активных";
       var hasLimFilterC = cfg.limitFilter!==null&&cfg.limitFilter!==undefined;
       if(hasLimFilterC){
         var allLC=getAllLimits();
