@@ -143,8 +143,8 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="sndY" type="checkbox" style="width:auto"> Звук — жёлтый (другой пользователь)</label>
 
   <div class="grp-h">Синхронизация</div>
-  <input id="sbUrl" class="wide" placeholder="Supabase URL: https://xxxx.supabase.co" autocomplete="off">
-  <input id="sbKey" class="wide" placeholder="Supabase anon key" autocomplete="off">
+  <input id="sbUrl" type="password" class="wide" placeholder="Supabase URL: https://xxxx.supabase.co" autocomplete="off">
+  <input id="sbKey" type="password" class="wide" placeholder="Supabase anon key" autocomplete="off">
 
   <div class="grp-h" style="justify-content:flex-end"><button id="forceSync">Отправить всё на сервер</button> <button id="reset">Сбросить цвета</button></div>
 </div>
@@ -1556,6 +1556,14 @@ bindCfg("staleMin","staleMin",true,5,1440);
   });
 })();
 bindCfg("sbUrl","sbUrl",false);bindCfg("sbKey","sbKey",false);
+(function(){
+  ["sbUrl","sbKey"].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("focus",function(){ el.type="text" });
+    el.addEventListener("blur",function(){ el.type="password" });
+  });
+})();
 applyLook();
 (function(){
   var c=document.getElementById("letterChip");
