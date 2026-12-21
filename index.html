@@ -197,6 +197,16 @@ function flushPending(){
 function cw(){var v=Math.round(Number(cfg.cw));if(!(v>=200))v=260;if(v>700)v=700;return v}
 function ch(){var v=Math.round(Number(cfg.ch));if(!(v>=200))v=560;if(v>1000)v=1000;return v}
 function now(){return Date.now()+offset}
+function syncClockFromResponse(resp){
+  try{
+    var d = resp.headers.get("date");
+    if(!d) return;
+    var serverMs = Date.parse(d);
+    if(!isFinite(serverMs)) return;
+    var newOffset = serverMs - Date.now();
+    if(Math.abs(newOffset - offset) > 500) offset = newOffset;
+  }catch(e){}
+}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function nat(a,b){return String(a).localeCompare(String(b),"ru",{numeric:true,sensitivity:"base"})}
 function grpKey(name){
@@ -1176,20 +1186,12 @@ function scheduleSync(){
   for(var g in gone) del.push(g);
   dirty={};gone={};
   if(!out.length&&!del.length){pushing=false;return}
-  var ids=out.map(function(r){return r.id}).concat(del);
-  var url=tbl()+"?select=id,updated_at&id=in.("+ids.map(encodeURIComponent).join(",")+")";
-  fetch(url,{headers:hdrs(),cache:"no-store"})
-   .then(function(r){ if(!r.ok) throw 0; return r.json() })
-   .then(function(srv){
-     var sv={}; (srv||[]).forEach(function(x){sv[x.id]=Number(x.updated_at)||0});
-     var t=Date.now(), payload=[];
-     out.forEach(function(r){ var u=Math.max(Number(r.updated_at)||0,(sv[r.id]||0)+1); if(u!==r.updated_at){ r.updated_at=u; if(rows[r.id]) rows[r.id].updatedAt=u } payload.push(r) });
-     del.forEach(function(id){ payload.push({id:id,name:"",limit:null,state:null,expires_at:null,pos:0,updated_at:Math.max(t,(sv[id]||0)+1),deleted:true}) });
-     if(!payload.length){pushing=false;if(again)scheduleSync();return};
-     return fetch(tbl(),{method:"POST",headers:hdrs({Prefer:"resolution=merge-duplicates,return=representation"}),body:JSON.stringify(payload)})
-       .then(function(r){ if(!r.ok) throw 0; return r.json() })
-       .then(function(list){ errs=0; applyRows(list); lastSync=Date.now(); try{ localStorage.removeItem("rst.gone.v1") }catch(e){} status("Синхронизировано "+new Date().toLocaleTimeString()); });
-   })
+  var t=Date.now(), payload=[];
+  out.forEach(function(r){ if((Number(r.updated_at)||0) < t) r.updated_at = t; payload.push(r) });
+  del.forEach(function(id){ payload.push({id:id,name:"",limit:null,state:null,expires_at:null,pos:0,updated_at:t,deleted:true}) });
+  fetch(tbl(),{method:"POST",headers:hdrs({Prefer:"resolution=merge-duplicates,return=representation"}),body:JSON.stringify(payload)})
+   .then(function(r){ if(!r.ok) throw 0; syncClockFromResponse(r); return r.json() })
+   .then(function(list){ errs=0; applyRows(list); lastSync=Date.now(); try{ localStorage.removeItem("rst.gone.v1") }catch(e){} status("Синхронизировано "+new Date().toLocaleTimeString()); })
    .catch(function(){
      errs++;
      out.forEach(function(r){dirty[r.id]=1});
@@ -1200,11 +1202,24 @@ function scheduleSync(){
    .then(function(){ pushing=false; if(again)scheduleSync(); });
 }
 
+var lastPullAt = 0;
 function pull(){
   if(!sbOn())return Promise.resolve();
-  return fetch(tbl()+"?select=*",{headers:hdrs(),cache:"no-store"})
-    .then(function(r){ if(!r.ok) throw 0; return r.json() })
-    .then(function(list){ errs=0; applyRows(list); firstData=true })
+  var url = tbl()+"?select=*";
+  if(lastPullAt > 0) url += "&updated_at=gt."+lastPullAt;
+  url += "&order=updated_at.asc&limit=500";
+  return fetch(url,{headers:hdrs(),cache:"no-store"})
+    .then(function(r){ if(!r.ok) throw 0; syncClockFromResponse(r); return r.json() })
+    .then(function(list){
+      errs=0;
+      if(list && list.length){
+        var maxU = lastPullAt;
+        for(var i=0;i<list.length;i++){ var u=Number(list[i].updated_at)||0; if(u>maxU) maxU=u; }
+        lastPullAt = maxU;
+        applyRows(list);
+      }
+      firstData=true;
+    })
     .catch(function(){ errs++; status("Нет связи") });
 }
 
