@@ -112,16 +112,13 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 </header>
 <div id="panel">
   <div class="grp-h">Цвета и таймеры</div>
-  <label>ЛКМ, мин <input id="gm" type="number" min="1" step="1"> <input id="cgreen" type="color" title="Цвет ЛКМ"></label>
-  <label>ПКМ, мин <input id="rm" type="number" min="1" step="1"> <input id="cred" type="color" title="Цвет ПКМ"></label>
-  <label>СКМ, мин <input id="ym" type="number" min="1" step="1"> <input id="cyellow" type="color" title="Цвет колеса"></label>
+  <label>ЛКМ, мин <input id="cgreen" type="color" title="Цвет ЛКМ"> <input id="gm" type="number" min="1" step="1"></label>
+  <label>ПКМ, мин <input id="cred" type="color" title="Цвет ПКМ"> <input id="rm" type="number" min="1" step="1"></label>
+  <label>СКМ, мин <input id="cyellow" type="color" title="Цвет колеса"> <input id="ym" type="number" min="1" step="1"></label>
   <label><input id="digits" type="checkbox" style="width:auto"> Показывать минуты</label>
   <label><input id="showEnd" type="checkbox" style="width:auto"> Показывать окончание таймера</label>
   <div class="grp-h">Внешний вид</div>
-  <label>Ширина, px <input id="w" type="number" min="360" max="2400" step="20"></label>
-  <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
-  <label>Шрифт, px <input id="nfs" type="number" min="10" max="32" step="1"></label>
-  <label>Цвет названия <input id="ncol" type="color"></label>
+<label>Текст, px <input id="ncol" type="color" title="Цвет текста"> <input id="nfs" type="number" min="10" max="32" step="1" title="Размер текста"></label>  <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
   <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="600">плотный</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
 
   <div class="grp-h">Компактное окно</div>
@@ -163,7 +160,7 @@ var K_ROWS="rst.rows.v1", K_CFG="rst.cfg.v1", K_TOUCH="rst.touch.v1", K_TOMBS="r
 var cfg=Object.assign({
   gm:30,rm:30,ym:5,
   cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",
-  digits:false,w:760,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
+  digits:false,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
   sort:"name",staleMin:60,hideStale:false,onlyColored:false,
   sound:false,cap:false,sbUrl:"",sbKey:"",
   resetBlur:true,resetHide:true,resetClick:true,
@@ -1533,7 +1530,7 @@ function applyLook(){
 bindCfg("gm","gm",true);bindCfg("rm","rm",true);
 bindCfg("ym","ym",true,1,1440);
 bindCfg("cgreen","cgreen",false);bindCfg("cred","cred",false);bindCfg("cyellow","cyellow",false);
-bindCfg("w","w",true,360,2400);bindCfg("rh","rh",true,0,96,true);
+bindCfg("rh","rh",true,0,96,true);
 bindCfg("cw","cw",true,200,700);bindCfg("ch","ch",true,200,1000);
 var cstatEl=document.getElementById("cstat");
 if(cstatEl){
