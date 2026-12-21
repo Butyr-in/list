@@ -487,7 +487,7 @@ function compactSay(msg){
   sayT=setTimeout(function(){ if(pipDoc){ var x=pipDoc.getElementById("cstatL"); if(x) x.textContent="Клик: цвет · ПКМ: снять" } },1800);
 }
 function emptyText(){
-  if(!Object.keys(rows).length) return "Пусто. Добавьте стол сверху.";
+  if(!Object.keys(rows).length) return "Пусто. Добавьте объект сверху.";
   function checkQuery(q){
     var p=parseLimitInput(q);
     var exId=findByName(p.name);
@@ -505,24 +505,42 @@ function emptyText(){
   }
   if(cq) return checkQuery(cq);
   if(letters.length) return checkQuery(letterLabel());
-  if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
+  var staleMin = Math.round(Number(cfg.staleMin)||60);
+  var actLabel = "";
+  if(cfg.onlyColored && cfg.hideStale) actLabel = "активных за "+staleMin+" мин";
+  else if(cfg.onlyColored) actLabel = "активных";
+  else if(cfg.hideStale) actLabel = "активных за "+staleMin+" мин";
+  var hasLimFilter = cfg.limitFilter!==null&&cfg.limitFilter!==undefined;
+  if(hasLimFilter){
     var allL=getAllLimits();
     var isAll=Array.isArray(cfg.limitFilter)&&allL.length&&
       allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 });
-    if(isAll){ /* фильтр фактически не активен — идём дальше */ }
-    else {
-      var hasOther=Object.keys(rows).some(function(id){
-        var r=rows[id];
-        return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
-      });
-      if(hasOther) return "Нет по фильтру лимитов";
-      if(cfg.limitFilter.length===0) return "Нет столов без лимита";
-      return "Нет столов с выбранными лимитами";
-    }
+    if(isAll) hasLimFilter=false;
   }
-  if(cfg.onlyColored) return "Нет объектов с цветом";
-  if(cfg.hideStale) return "Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин";
-  return "Ничего не найдено";
+  var anyActive = Object.keys(rows).some(function(id){
+    var r=rows[id];
+    return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
+  });
+  function actPhrase(extra){
+    var base;
+    if(actLabel) base = "Нет "+actLabel+" объектов";
+    else base = "Нет объектов";
+    if(extra) base += " " + extra;
+    return base;
+  }
+  if(actLabel && !anyActive) return actPhrase("");
+  if(hasLimFilter){
+    if(actLabel) return actPhrase("с выбранными лимитами");
+    var hasOther=Object.keys(rows).some(function(id){
+      var r=rows[id];
+      return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
+    });
+    if(hasOther) return "Нет объектов по фильтру лимитов";
+    if(cfg.limitFilter.length===0) return "Нет объектов без лимита";
+    return "Нет объектов с выбранными лимитами";
+  }
+  if(actLabel) return actPhrase("");
+  return "Объекты не найдены";
 }
 function clearLetters(){
   if(!letters.length&&!lCons) return;
@@ -1924,23 +1942,46 @@ function renderCompact(){
     }
     if(cq){ d.innerHTML=checkQ(cq); }
     else if(letters.length){ d.innerHTML=checkQ(letterLabel()); }
-    else if(cfg.limitFilter!==null&&cfg.limitFilter!==undefined){
-      var allL=getAllLimits();
-      var isAll=Array.isArray(cfg.limitFilter)&&allL.length&&
-        allL.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 });
-      if(!isAll){
-        var hasOther=Object.keys(rows).some(function(id){
+    else {
+      var staleMinC = Math.round(Number(cfg.staleMin)||60);
+      var actLabelC = "";
+      if(cfg.onlyColored && cfg.hideStale) actLabelC = "активных за "+staleMinC+" мин";
+      else if(cfg.onlyColored) actLabelC = "активных";
+      else if(cfg.hideStale) actLabelC = "активных за "+staleMinC+" мин";
+      var hasLimFilterC = cfg.limitFilter!==null&&cfg.limitFilter!==undefined;
+      if(hasLimFilterC){
+        var allLC=getAllLimits();
+        var isAllC=Array.isArray(cfg.limitFilter)&&allLC.length&&
+          allLC.every(function(x){ return cfg.limitFilter.indexOf(x)>=0 });
+        if(isAllC) hasLimFilterC=false;
+      }
+      var anyActiveC = Object.keys(rows).some(function(id){
+        var r=rows[id];
+        return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
+      });
+      function actPhraseC(extra){
+        var base;
+        if(actLabelC) base = "Нет "+actLabelC+" объектов";
+        else base = "Нет объектов";
+        if(extra) base += " " + extra;
+        return base;
+      }
+      if(actLabelC && !anyActiveC){
+        d.textContent=actPhraseC("");
+      } else if(hasLimFilterC && actLabelC){
+        d.textContent=actPhraseC("с выбранными лимитами");
+      } else if(hasLimFilterC){
+        var hasOtherC=Object.keys(rows).some(function(id){
           var r=rows[id];
           return passCq(r)&&passLetter(r)&&passColor(r)&&passStale(id,r);
         });
-        d.textContent=hasOther ? "Нет по фильтру лимитов" : (cfg.limitFilter.length===0 ? "Нет столов без лимита" : "Нет столов с выбранными лимитами");
+        d.textContent=hasOtherC ? "Нет объектов по фильтру лимитов" : (cfg.limitFilter.length===0 ? "Нет объектов без лимита" : "Нет объектов с выбранными лимитами");
+      } else if(actLabelC){
+        d.textContent=actPhraseC("");
       } else {
-        d.textContent="Ничего не найдено";
+        d.textContent="Объекты не найдены";
       }
     }
-    else if(cfg.onlyColored){ d.textContent="Нет объектов с цветом"; }
-    else if(cfg.hideStale){ d.textContent="Нет активных за "+Math.round(Number(cfg.staleMin)||60)+" мин"; }
-    else { d.textContent="Пусто"; }
     list.appendChild(d);
   }
   tickCompact(now());
