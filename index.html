@@ -37,7 +37,8 @@ button:hover{background:#232b35}
 #sortBtn.az{color:#9fc2ff;border-color:#33507a;background:#1a2438}
 #sortBtn.az.recent{color:#8b95a1;border-color:#2a323c;background:#1b2129}
 #panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;width:100%}
-#panel.on{display:flex}
+#panel.on{display:flex;max-height:70vh;overflow-y:auto;scrollbar-width:none;-ms-overflow-style:none}
+#panel.on::-webkit-scrollbar{width:0;height:0;display:none}
 #panel label{display:flex;gap:6px;align-items:center;color:#9aa4b2}
 .grp-h{flex:1 1 100%;display:flex;align-items:center;gap:10px;color:#6b7683;font-size:11px;letter-spacing:1px;text-transform:uppercase;margin:12px 0 2px;white-space:nowrap}
 .grp-h::after{content:"";flex:1;height:1px;background:#262d36}
