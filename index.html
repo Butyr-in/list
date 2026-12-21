@@ -253,6 +253,7 @@ function norm(r){
     limit:normalizeLimit(r.limit),
     state:(r.state==="green"||r.state==="red"||r.state==="yellow")?r.state:null,
     expiresAt:(r.state&&r.expiresAt)?Number(r.expiresAt)||null:null,
+    startedAt:(r.state&&r.startedAt)?Number(r.startedAt)||null:null,
     pos:Number(r.pos)||0,
     updatedAt:Number(r.updatedAt)||0};
 }
@@ -518,7 +519,7 @@ var redoStack=[];
 function pushUndo(id){
   var r=rows[id];
   if(!r) return;
-  undoStack.push({id:id,state:r.state||null,expiresAt:r.expiresAt||null});
+  undoStack.push({id:id,state:r.state||null,expiresAt:r.expiresAt||null,startedAt:r.startedAt||null});
   if(undoStack.length>50) undoStack.shift();
   redoStack.length=0;
 }
@@ -527,9 +528,10 @@ function doUndo(){
   if(!e) return;
   var r=rows[e.id];
   if(!r) return;
-  redoStack.push({id:e.id,state:r.state||null,expiresAt:r.expiresAt||null});
+  redoStack.push({id:e.id,state:r.state||null,expiresAt:r.expiresAt||null,startedAt:r.startedAt||null});
   r.state=e.state;
   r.expiresAt=e.expiresAt;
+  r.startedAt=e.startedAt||null;
   r.updatedAt=now();
   dirty[e.id]=1;
   saveRows();
@@ -546,9 +548,10 @@ function doRedo(){
   if(!e) return;
   var r=rows[e.id];
   if(!r) return;
-  undoStack.push({id:e.id,state:r.state||null,expiresAt:r.expiresAt||null});
+  undoStack.push({id:e.id,state:r.state||null,expiresAt:r.expiresAt||null,startedAt:r.startedAt||null});
   r.state=e.state;
   r.expiresAt=e.expiresAt;
+  r.startedAt=e.startedAt||null;
   r.updatedAt=now();
   dirty[e.id]=1;
   saveRows();
@@ -832,6 +835,7 @@ function paintGreen(id){
   if (r.state === "green") {
     r.state = null;
     r.expiresAt = null;
+    r.startedAt = null;
     keepVis[id] = 1;
     keptColor[id] = "green";
     sndStop(id);
@@ -843,6 +847,7 @@ function paintGreen(id){
   }
   r.state="green";
   r.expiresAt=now()+dur("green");
+  r.startedAt=now();
   delete keepVis[id];
   sndStop(id);
   markMyGreen(id,r.expiresAt);
@@ -857,6 +862,7 @@ function paintYellowToggle(id){
   if(r.state==="yellow"){ removeColor(id); return }
   r.state="yellow";
   r.expiresAt=now()+dur("yellow");
+  r.startedAt=now();
   delete keepVis[id];
   sndStop(id); unmarkMyGreen(id); noteOwn(id,"yellow");
   markActive(id); touch(r);
@@ -869,6 +875,7 @@ function paintRedToggle(id){
   statRed++;
   r.state="red";
   r.expiresAt=now()+dur("red");
+  r.startedAt=now();
   delete keepVis[id];
   sndStop(id); unmarkMyGreen(id); noteOwn(id,"red");
   markActive(id); touch(r);
@@ -879,7 +886,7 @@ function removeColor(id){
   var r=rows[id]; if(!r) return;
   var prevState = r.state;
   pushUndo(id);
-  r.state=null; r.expiresAt=null;
+  r.state=null; r.expiresAt=null; r.startedAt=null;
   keepVis[id] = 1;
   if(prevState) keptColor[id] = prevState;
   sndStop(id); unmarkMyGreen(id); noteOwn(id,null);
@@ -1035,11 +1042,11 @@ function tick(){
     if(r.state&&r.expiresAt){
       var rem=r.expiresAt-t;
       if(rem>0){
-        var total=Math.max(60000,dur(r.state));
+        var total=(r.startedAt&&r.expiresAt)?Math.max(60000,r.expiresAt-r.startedAt):Math.max(60000,dur(r.state));
         paintRow(el,r.state,Math.max(0,Math.min(1,rem/total)));
         txt=fmt(total - rem);
       }else{
-        r.state=null; r.expiresAt=null; sndStop(r.id||id); unmarkMyGreen(id); touch(r);
+        r.state=null; r.expiresAt=null; r.startedAt=null; sndStop(r.id||id); unmarkMyGreen(id); touch(r);
         delete keepVis[id];
         delete keptColor[id];
         paintRow(el,null,0);
@@ -1094,8 +1101,8 @@ function hdrs(extra){
   if(extra) for(var k in extra) h[k]=extra[k];
   return h;
 }
-function rowToSb(r){return {id:r.id,name:r.name,limit:r.limit||null,state:r.state,expires_at:r.expiresAt,pos:r.pos||0,updated_at:r.updatedAt,deleted:false}}
-function sbToRow(x){var r=norm({id:x.id,name:x.name,limit:x.limit,state:x.state,expiresAt:x.expires_at,pos:x.pos,updatedAt:x.updated_at});r.deleted=!!x.deleted;return r}
+function rowToSb(r){return {id:r.id,name:r.name,limit:r.limit||null,state:r.state,expires_at:r.expiresAt,started_at:r.startedAt||null,pos:r.pos||0,updated_at:r.updatedAt,deleted:false}}
+function sbToRow(x){var r=norm({id:x.id,name:x.name,limit:x.limit,state:x.state,expiresAt:x.expires_at,startedAt:x.started_at,pos:x.pos,updatedAt:x.updated_at});r.deleted=!!x.deleted;return r}
 
 var tombs=read(K_TOMBS)||{}, firstData=false;
 function saveTombs(){ try{ localStorage.setItem(K_TOMBS,JSON.stringify(tombs)) }catch(e){} }
@@ -1902,8 +1909,9 @@ function tickCompact(t){
     if(r.state && r.expiresAt){
       var rem=r.expiresAt-t;
       if(rem>0){
-        a=Math.max(0,Math.min(1,rem/Math.max(60000,dur(r.state))));
-        if(cfg.digits) txt=fmt(dur(r.state) - rem);
+        var totalC=(r.startedAt&&r.expiresAt)?Math.max(60000,r.expiresAt-r.startedAt):Math.max(60000,dur(r.state));
+        a=Math.max(0,Math.min(1,rem/totalC));
+        if(cfg.digits) txt=fmt(totalC - rem);
       }
     }
     var st=(r.state && a>0)?r.state:null;
