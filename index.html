@@ -117,13 +117,13 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label>Шрифт, px <input id="nfs" type="number" min="10" max="32" step="1"></label>
   <label>Цвет названия <input id="ncol" type="color"></label>
   <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="600">плотный</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
+  <label><input id="digits" type="checkbox" style="width:auto"> Показывать минуты</label>
+  <label><input id="showEnd" type="checkbox" style="width:auto"> Показывать окончание таймера</label>
 
   <div class="grp-h">Компактное окно</div>
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
   <label>Высота <input id="ch" type="number" min="200" max="1000" step="10"></label>
   <label><input id="cstat" type="checkbox" style="width:auto"> Показывать футер</label>
-  <label><input id="digits" type="checkbox" style="width:auto"> Показывать минуты</label>
-  <label><input id="showEnd" type="checkbox" style="width:auto"> Показывать окончание таймера</label>
   <label><input id="showLimit" type="checkbox" style="width:auto"> Показывать лимит</label>
 
   <div class="grp-h">Поведение и фильтры</div>
@@ -1046,9 +1046,11 @@ function tick(){
       if(rem>0){
         var total=(r.startedAt&&r.expiresAt)?Math.max(60000,r.expiresAt-r.startedAt):Math.max(60000,dur(r.state));
         paintRow(el,r.state,Math.max(0,Math.min(1,rem/total)));
-        txt=cfg.showEnd
-          ? (Math.round((total - rem)/60000)+"/"+Math.round(total/60000)+" мин")
-          : fmt(total - rem);
+        if(cfg.digits){
+          txt=cfg.showEnd
+            ? (Math.round((total - rem)/60000)+"/"+Math.round(total/60000)+" мин")
+            : fmt(total - rem);
+        }
       }else{
         r.state=null; r.expiresAt=null; r.startedAt=null; sndStop(r.id||id); unmarkMyGreen(id); touch(r);
         delete keepVis[id];
@@ -1566,9 +1568,28 @@ if(sortBtn){
 }
 syncSortUI();
 var dig=document.getElementById("digits");
-if(dig){ dig.checked=!!cfg.digits; dig.addEventListener("change",function(){cfg.digits=dig.checked;saveCfg();render()}) }
 var seEl=document.getElementById("showEnd");
-if(seEl){ seEl.checked=!!cfg.showEnd; seEl.addEventListener("change",function(){ cfg.showEnd=seEl.checked; saveCfg(); render(); renderCompact(); }) }
+function syncShowEndUI(){
+  if(!seEl) return;
+  var on=!!(dig&&dig.checked);
+  seEl.disabled=!on;
+  if(!on){ seEl.checked=false; }
+}
+if(dig){
+  dig.checked=!!cfg.digits;
+  dig.addEventListener("change",function(){
+    cfg.digits=dig.checked;
+    if(!dig.checked && cfg.showEnd){ cfg.showEnd=false; }
+    saveCfg(); syncShowEndUI(); render(); renderCompact();
+  });
+}
+if(seEl){
+  seEl.checked=!!cfg.showEnd;
+  seEl.addEventListener("change",function(){
+    cfg.showEnd=seEl.checked; saveCfg(); render(); renderCompact();
+  });
+}
+syncShowEndUI();
 var slEl=document.getElementById("showLimit");
 if(slEl){
   slEl.checked=cfg.showLimit!==false;
