@@ -29,12 +29,14 @@ button:hover{background:#232b35}
 #staleBtn.on,#onlyBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 #limitBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;letter-spacing:0;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
 #cfgBtn{flex:0 0 auto;width:40px;height:40px;padding:0;font-size:15px;line-height:1;color:#8b95a1;display:inline-flex;align-items:center;justify-content:center}
+#cfgBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 #limitBtn.on{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
 .chip{display:none;flex:0 0 auto;padding:10px 9px;font-size:13px;line-height:1;color:#e6e8eb;background:#243040;border:1px solid #3a4655;border-radius:10px;cursor:pointer;letter-spacing:.5px}
 .chip.byp,#onlyBtn.byp{border-style:dashed;border-color:#7a6a3a;color:#e8cf8a}
 .chip.on{display:inline-block}
 #sortBtn.manual{color:#8b95a1}
-#sortBtn.az{color:#8b95a1}
+#sortBtn.az{color:#9fd8a4;border-color:#33543c;background:#1a2a20}
+#sortBtn.az.recent{color:#8b95a1;border-color:#2a323c;background:#1b2129}
 #panel{display:none;gap:8px;flex-wrap:wrap;align-items:center;background:#151a20;border:1px solid #222932;border-radius:10px;padding:10px;margin-bottom:10px;font-size:13px;width:100%}
 #panel.on{display:flex}
 #panel label{display:flex;gap:6px;align-items:center;color:#9aa4b2}
@@ -1324,10 +1326,10 @@ function syncLimitUI(){
   var b=document.getElementById("limitBtn");
   if(!b) return;
   var f=cfg.limitFilter;
-  var active=f!==null&&f!==undefined;
+  var active=Array.isArray(f)&&f.length>0;
   b.classList.toggle("on",active);
   b.title=active
-    ? (f.length===0?"Только столы без лимита":"Фильтр: "+f.join(", "))
+    ? ("Фильтр: "+f.join(", "))
     : "Фильтр по лимитам — все";
   document.title=fmtLimitFilterTitle()||"\u200B";
 }
@@ -1432,7 +1434,10 @@ searchEl.addEventListener("keydown",function(e){
   }
 });
 var panel=document.getElementById("panel");
-document.getElementById("cfgBtn").addEventListener("click",function(){panel.classList.toggle("on")});
+document.getElementById("cfgBtn").addEventListener("click",function(){
+  var on=panel.classList.toggle("on");
+  document.getElementById("cfgBtn").classList.toggle("on",on);
+});
 function bindCfg(id,key,isNum,min,max,allowZero){
   var el=document.getElementById(id);
   el.value=cfg[key];
