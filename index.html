@@ -127,12 +127,12 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="limitShort" type="checkbox" style="width:auto"> Сокращать (NL1000 → NL1k)</label>
 
   <div class="grp-h">Компактное окно</div>
-  <label><input id="digits" type="checkbox" style="width:auto"> Отсчёт времени</label>
-  <label><input id="showEnd" type="checkbox" style="width:auto"> Общее время</label>
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
   <label>Высота <input id="ch" type="number" min="200" max="1000" step="10"></label>
-  <label><input id="showLimit" type="checkbox" style="width:auto"> Показывать лимит</label>
-  <label><input id="cstat" type="checkbox" style="width:auto"> Показывать футер</label>
+  <label><input id="digits" type="checkbox" style="width:auto"> Отсчёт времени</label>
+  <label><input id="showEnd" type="checkbox" style="width:auto"> Общее время</label>
+  <label><input id="showLimit" type="checkbox" style="width:auto"> Лимит</label>
+  <label><input id="cstat" type="checkbox" style="width:auto"> Футер</label>
 
   <div class="grp-h">Поиск и создание</div>
   <label>Раскладка поиска <select id="layout"><option value="any">любая</option><option value="en">только английская</option><option value="ru">только русская</option></select></label>
@@ -1646,12 +1646,18 @@ if(sortBtn){
 syncSortUI();
 var dig=document.getElementById("digits");
 var seEl=document.getElementById("showEnd");
-function syncShowEndUI(){}
+function syncShowEndUI(){
+  if(!seEl) return;
+  var on=!!(dig&&dig.checked);
+  seEl.disabled=!on;
+  if(!on){ seEl.checked=false; }
+}
 if(dig){
   dig.checked=!!cfg.digits;
   dig.addEventListener("change",function(){
     cfg.digits=dig.checked;
-    saveCfg(); render(); renderCompact();
+    if(!dig.checked && cfg.showEnd){ cfg.showEnd=false; }
+    saveCfg(); syncShowEndUI(); render(); renderCompact();
   });
 }
 if(seEl){
