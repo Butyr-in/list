@@ -67,14 +67,14 @@ button:hover{background:#232b35}
 .row.kept .name{opacity:.85}
 #panel select{background:#171b21;border:1px solid #262d36;border-radius:8px;padding:6px 8px;color:inherit;font:inherit;height:30px;line-height:1;appearance:none;-webkit-appearance:none;padding-right:24px;background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),linear-gradient(135deg,#8b95a1 50%,transparent 50%);background-position:calc(100% - 14px) 13px,calc(100% - 9px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .name{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;width:auto;min-width:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;field-sizing:content}.name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
-.limit{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}.limit::placeholder{color:#5b6673;opacity:1}
+.limit{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--climit,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}.limit::placeholder{color:#5b6673;opacity:1}
 .limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding:0 4px;height:100%;line-height:1;min-width:44px;justify-self:center}@media (hover:hover){
   .row:hover::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#fff;z-index:2;pointer-events:none}
   .name:hover,.limit:hover,.del:hover,.restore:hover{background:rgba(255,255,255,.06);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.08)}
   .name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
   #pipBtn:hover,#limitBtn:hover,#sortBtn:hover,#onlyBtn:hover,#cfgBtn:hover,#search:hover{backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);box-shadow:0 0 0 1px rgba(255,255,255,.28)}
 }
-.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);text-align:right;overflow:hidden;white-space:nowrap}
+.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--ctimer,#e6e8eb);font-weight:var(--nfw,400);text-align:right;overflow:hidden;white-space:nowrap}
 .timer:empty{display:none}
 .del{background:transparent;border:0;color:var(--ncol,#6b7683);padding:6px 8px;font-size:16px;line-height:1;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;opacity:.75}
 .del:hover{color:#ef4444;background:transparent;opacity:1}.del:hover{color:#ef4444;background:transparent}
@@ -114,22 +114,25 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
 </header>
 <div id="panel">
   <div class="grp-h">Цвета и таймеры</div>
+  <label><input id="ncol" type="color" title="Цвет названия"> Название</label>
+  <label><input id="climit" type="color" title="Цвет лимита"> Лимит</label>
+  <label><input id="ctimer" type="color" title="Цвет таймера"> Таймер</label>
   <label><input id="cgreen" type="color" title="Цвет ЛКМ"> ЛКМ, мин <input id="gm" type="number" min="1" step="1"></label>
   <label><input id="cred" type="color" title="Цвет ПКМ"> ПКМ, мин <input id="rm" type="number" min="1" step="1"></label>
   <label><input id="cyellow" type="color" title="Цвет колеса"> СКМ, мин <input id="ym" type="number" min="1" step="1"></label>
-  <label><input id="digits" type="checkbox" style="width:auto"> Отсчёт времени</label>
-  <label><input id="showEnd" type="checkbox" style="width:auto"> Общее время</label>
   <div class="grp-h">Внешний вид</div>
-  <label><input id="ncol" type="color" title="Цвет текста"> Текст, px <input id="nfs" type="number" min="10" max="32" step="1" title="Размер текста"></label>
+  <label>Размер текста, px <input id="nfs" type="number" min="10" max="32" step="1" title="Размер текста"></label>
   <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
   <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
   <label><input id="limitShort" type="checkbox" style="width:auto"> Сокращать (NL1000 → NL1k)</label>
 
   <div class="grp-h">Компактное окно</div>
+  <label><input id="digits" type="checkbox" style="width:auto"> Отсчёт времени</label>
+  <label><input id="showEnd" type="checkbox" style="width:auto"> Общее время</label>
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
   <label>Высота <input id="ch" type="number" min="200" max="1000" step="10"></label>
-  <label><input id="cstat" type="checkbox" style="width:auto"> Показывать футер</label>
   <label><input id="showLimit" type="checkbox" style="width:auto"> Показывать лимит</label>
+  <label><input id="cstat" type="checkbox" style="width:auto"> Показывать футер</label>
 
   <div class="grp-h">Поиск и создание</div>
   <label>Раскладка поиска <select id="layout"><option value="any">любая</option><option value="en">только английская</option><option value="ru">только русская</option></select></label>
@@ -162,6 +165,7 @@ var K_ROWS="rst.rows.v1", K_CFG="rst.cfg.v1", K_TOUCH="rst.touch.v1", K_TOMBS="r
 var cfg=Object.assign({
   gm:30,rm:30,ym:5,
   cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",
+  climit:"#e6e8eb",ctimer:"#e6e8eb",
   digits:false,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
   sort:"name",onlyColored:false,limitShort:true,
   sound:false,cap:false,sbUrl:"",sbKey:"",
@@ -217,6 +221,11 @@ function grpKey(name){
   return "#";
 }
 function fmt(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m+" мин"}
+function fmtClock(ms){
+  var d=new Date(Number(ms)||0);
+  var h=d.getHours(), m=d.getMinutes();
+  return (h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+}
 
 /* ---------- лимиты ---------- */
 function fmtLimitNum(n){
@@ -1108,11 +1117,7 @@ function tick(){
       if(rem>0){
         var total=(r.startedAt&&r.expiresAt)?Math.max(60000,r.expiresAt-r.startedAt):Math.max(60000,dur(r.state));
         paintRow(el,r.state,Math.max(0,Math.min(1,rem/total)));
-        if(cfg.digits){
-          txt=cfg.showEnd
-            ? (Math.round((total - rem)/60000)+"/"+Math.round(total/60000)+" мин")
-            : fmt(total - rem);
-        }
+        txt=(Math.round((total - rem)/60000)+"/"+Math.round(total/60000)+" мин");
       }else{
         r.state=null; r.expiresAt=null; r.startedAt=null; sndStop(r.id||id); unmarkMyGreen(id); touch(r);
         delete keepVis[id];
@@ -1554,6 +1559,8 @@ function applyLook(){
   document.documentElement.style.setProperty("--c-green", cfg.cgreen);
   document.documentElement.style.setProperty("--c-red", cfg.cred);
   document.documentElement.style.setProperty("--c-yellow", cfg.cyellow);
+  document.documentElement.style.setProperty("--climit", cfg.climit||"#e6e8eb");
+  document.documentElement.style.setProperty("--ctimer", cfg.ctimer||"#e6e8eb");
   var fw=Math.round(Number(cfg.nfw)); if(!(fw>=100)) fw=400; if(fw>900) fw=900;
   fw=Math.round(fw/100)*100;
   document.documentElement.style.setProperty("--nfw",fw);
@@ -1563,6 +1570,7 @@ function applyLook(){
 bindCfg("gm","gm",true);bindCfg("rm","rm",true);
 bindCfg("ym","ym",true,1,1440);
 bindCfg("cgreen","cgreen",false);bindCfg("cred","cred",false);bindCfg("cyellow","cyellow",false);
+bindCfg("climit","climit",false);bindCfg("ctimer","ctimer",false);
 bindCfg("rh","rh",true,0,96,true);
 bindCfg("cw","cw",true,200,700);bindCfg("ch","ch",true,200,1000);
 var cstatEl=document.getElementById("cstat");
@@ -1638,18 +1646,12 @@ if(sortBtn){
 syncSortUI();
 var dig=document.getElementById("digits");
 var seEl=document.getElementById("showEnd");
-function syncShowEndUI(){
-  if(!seEl) return;
-  var on=!!(dig&&dig.checked);
-  seEl.disabled=!on;
-  if(!on){ seEl.checked=false; }
-}
+function syncShowEndUI(){}
 if(dig){
   dig.checked=!!cfg.digits;
   dig.addEventListener("change",function(){
     cfg.digits=dig.checked;
-    if(!dig.checked && cfg.showEnd){ cfg.showEnd=false; }
-    saveCfg(); syncShowEndUI(); render(); renderCompact();
+    saveCfg(); render(); renderCompact();
   });
 }
 if(seEl){
@@ -1726,9 +1728,8 @@ function pipCss(){
     ".crow.pending{opacity:.45}",
     ".crow>*{position:relative;z-index:1}",
     ".cname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
-    ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center;opacity:1}",
-    ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);min-width:30px;text-align:right;justify-self:end}",    ".ctime:empty{display:none}",
-    ".cempty{color:#5b6673;font-size:var(--cnfs,15px);font-weight:var(--nfw,400);padding:8px 8px}",
+    ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--climit,#e6e8eb);font-weight:var(--nfw,400);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center;opacity:1}",
+    ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ctimer,#e6e8eb);font-weight:var(--nfw,400);min-width:30px;text-align:right;justify-self:end}",    ".cempty{color:#5b6673;font-size:var(--cnfs,15px);font-weight:var(--nfw,400);padding:8px 8px}",
     ".cempty .empty-name{color:var(--ncol,#e6e8eb)}",
     "#cstat{position:relative;flex:0 0 auto;min-height:18px;box-sizing:border-box;font-size:11px;color:#5b6673;padding:2px 6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;justify-content:space-between;background:#0f1216;z-index:2;border-top:1px solid #1c222a}",
     "#cstatL{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
@@ -1742,7 +1743,7 @@ function applyCompactLook(){
     stat.style.display = (cfg.cstat !== false) ? "" : "none";
   }
   var cs=getComputedStyle(document.documentElement), rt=pipDoc.documentElement;
-  var vars=["--nfs","--ncol","--nfw"];
+  var vars=["--nfs","--ncol","--nfw","--climit","--ctimer"];
   for(var i=0;i<vars.length;i++){ var v=cs.getPropertyValue(vars[i]); if(v) rt.style.setProperty(vars[i],String(v).trim()) }
   var rh=Number(cfg.rh); if(!(rh>=24)) rh=30; if(rh>96) rh=96;
   rt.style.setProperty("--crh",rh+"px");
@@ -1957,7 +1958,7 @@ function renderCompact(){
       limEl.style.display=cfg.showLimit?"":"none";
       var lv=fmtLimit(r.limit)||"NL";
       if(limEl.textContent!==lv) limEl.textContent=lv;
-      limEl.style.color=(r.limit?"var(--ncol,#e6e8eb)":"#5b6673");
+      limEl.style.color=(r.limit?"var(--climit,#e6e8eb)":"#5b6673");
     }
     if(list.children[idx]!==el) list.insertBefore(el, list.children[idx]||null);
     idx++;
