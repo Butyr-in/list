@@ -65,7 +65,7 @@ button:hover{background:#232b35}
 .row{touch-action:manipulation}
 .row.kept{box-shadow:inset 3px 0 0 var(--kept-color, #7a6a3a)}
 .row.kept .name{opacity:.85}
-#panel select{background:#171b21;border:1px solid #262d36;border-radius:8px;padding:6px 8px;color:inherit;font:inherit}
+#panel select{background:#171b21;border:1px solid #262d36;border-radius:8px;padding:6px 8px;color:inherit;font:inherit;height:30px;line-height:1;appearance:none;-webkit-appearance:none;padding-right:24px;background-image:linear-gradient(45deg,transparent 50%,#8b95a1 50%),linear-gradient(135deg,#8b95a1 50%,transparent 50%);background-position:calc(100% - 14px) 13px,calc(100% - 9px) 13px;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
 .name{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;font-size:var(--nfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;width:auto;min-width:12px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:start;field-sizing:content}.name.editing{background:#0b0e12;padding:0 6px;height:100%;line-height:1;user-select:text;cursor:text;justify-self:start;width:auto;min-width:40px;max-width:100%}
 .limit{background:transparent;border:0;padding:0 4px;height:100%;line-height:1;outline:none;border-radius:7px;text-align:center;font-size:13px;color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400);cursor:pointer;font-variant-numeric:tabular-nums;width:auto;min-width:32px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;justify-self:center;field-sizing:content}.limit::placeholder{color:#5b6673;opacity:1}
 .limit.editing{background:#0b0e12;cursor:text;user-select:text;color:var(--ncol,#e6e8eb);padding:0 4px;height:100%;line-height:1;min-width:44px;justify-self:center}@media (hover:hover){
@@ -120,8 +120,10 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="digits" type="checkbox" style="width:auto"> Отсчёт времени</label>
   <label><input id="showEnd" type="checkbox" style="width:auto"> Общее время</label>
   <div class="grp-h">Внешний вид</div>
-<label>Текст, px <input id="ncol" type="color" title="Цвет текста"> <input id="nfs" type="number" min="10" max="32" step="1" title="Размер текста"></label>  <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
+  <label>Текст, px <input id="ncol" type="color" title="Цвет текста"> <input id="nfs" type="number" min="10" max="32" step="1" title="Размер текста"></label>
+  <label>Высота строки <input id="rh" type="number" min="0" max="96" step="2" title="0 — авто"></label>
   <label>Жирность <select id="nfw"><option value="300">тонкий</option><option value="400">обычный</option><option value="500">средний</option><option value="700">жирный</option><option value="800">очень жирный</option></select></label>
+  <label><input id="limitShort" type="checkbox" style="width:auto"> Сокращать (NL1000 → NL1k)</label>
 
   <div class="grp-h">Компактное окно</div>
   <label>Ширина <input id="cw" type="number" min="200" max="700" step="10"></label>
@@ -161,7 +163,7 @@ var cfg=Object.assign({
   gm:30,rm:30,ym:5,
   cgreen:"#22c55e",cred:"#ef4444",cyellow:"#eab308",
   digits:false,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
-  sort:"name",onlyColored:false,
+  sort:"name",onlyColored:false,limitShort:true,
   sound:false,cap:false,sbUrl:"",sbKey:"",
   resetBlur:true,resetHide:true,resetClick:true,
   cstat:true,sndYellow:true,
@@ -217,16 +219,55 @@ function grpKey(name){
 function fmt(ms){var s=Math.max(0,Math.round(ms/1000)),m=Math.floor(s/60);return m+" мин"}
 
 /* ---------- лимиты ---------- */
+function fmtLimitNum(n){
+  n = Number(n)||0;
+  if(!n) return String(n);
+  if(n >= 1000000 && n % 1000000 === 0) return (n/1000000)+"M";
+  if(n >= 1000000 && n % 500000 === 0) return (n/1000000)+"M";
+  if(n >= 1000 && n % 1000 === 0) return (n/1000)+"k";
+  if(n >= 1000 && n % 500 === 0) return (n/1000)+"k";
+  return String(n);
+}
+function fmtLimit(L){
+  if(!L) return "";
+  var m = /^NL(\d+)$/.exec(String(L));
+  if(!m) return String(L);
+  if(!cfg.limitShort) return String(L);
+  return "NL"+fmtLimitNum(Number(m[1]));
+}
+function parseLimitNum(raw){
+  var m = /^NL(\d+(?:[.,]\d+)?)([kKmM])?$/i.exec(String(raw||"").trim());
+  if(!m) return null;
+  var num = parseFloat(m[1].replace(",","."));
+  if(!isFinite(num)) return null;
+  var suf = (m[2]||"").toLowerCase();
+  if(suf === "k") num *= 1000;
+  else if(suf === "m") num *= 1000000;
+  return Math.round(num);
+}
 function normalizeLimit(raw){
   var s=String(raw==null?"":raw).trim();
   if(!s) return null;
-  var m=/(\d+)/.exec(s);
+  var m=/(\d+(?:[.,]\d+)?)\s*([kKmM])?/.exec(s);
   if(!m) return null;
-  return "NL"+m[1];
+  var num=parseFloat(m[1].replace(",","."));
+  if(!isFinite(num)) return null;
+  var suf=(m[2]||"").toLowerCase();
+  if(suf==="k") num*=1000;
+  else if(suf==="m") num*=1000000;
+  num=Math.round(num);
+  return num>0 ? "NL"+num : null;
 }
 function parseLimitInput(raw){
   var s=String(raw==null?"":raw).trim();
   if(!s) return {name:"",limit:null};
+
+  var m = /^(.*?)(\d+(?:[.,]\d+)?)([kKmM])$/.exec(s);
+  if(m && m[1].trim()){
+    var num = parseLimitNum("NL"+m[2]+m[3]);
+    if(num!=null) return {name:m[1].replace(/\s+$/,""), limit:"NL"+num};
+  }
+
   var last=-1;
   for(var i=s.length-1;i>=0;i--){
     var c=s.charAt(i);
@@ -320,7 +361,7 @@ function makeRow(id){
 
   var lim=document.createElement("input");
   lim.className="limit"; lim.spellcheck=false; lim.placeholder="NL";
-  lim.value=rows[id]?(rows[id].limit||""):"";
+  lim.value=rows[id]?fmtLimit(rows[id].limit||""):"";
   lim.addEventListener("click",function(e){ e.stopPropagation(); if(!lim.classList.contains("editing")) startEditLimit(id) });
   lim.addEventListener("focus",function(){
     if(!lim.classList.contains("editing")) return;
@@ -334,7 +375,7 @@ function makeRow(id){
       rows[id].limit=nl;
       rows[id].updatedAt=now();
       dirty[id]=1; saveRows(); scheduleSync();
-      status(nl?("Лимит: "+nl):"Лимит снят");
+      status(nl?("Лимит: "+fmtLimit(nl)):"Лимит снят");
     }
     autoSize(lim);
     setTimeout(function(){ render(); }, 0);
@@ -389,7 +430,7 @@ function updateRow(el,r){
   }
   var lim=el.querySelector(".limit");
   if(lim && !lim.classList.contains("editing") && document.activeElement!==lim){
-    var v=r.limit||"";
+    var v=fmtLimit(r.limit||"");
     if(lim.value!==v){ lim.value=v; autoSize(lim); }
   }
 }
@@ -485,14 +526,14 @@ function emptyText(){
     var p=parseLimitInput(q);
     var exId=findByName(p.name);
     if(exId && rows[exId]){
-      var curL=rows[exId].limit||"NL";
+      var curL=fmtLimit(rows[exId].limit)||"NL";
       if(p.limit && rows[exId].limit!==p.limit){
-        return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть — нажмите Enter, чтобы изменить лимит на <span class="empty-name">'+p.limit+'</span>';
+        return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть — нажмите Enter, чтобы изменить лимит на <span class="empty-name">'+fmtLimit(p.limit)+'</span>';
       }
       return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
     }
     if(p.limit){
-      return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+p.limit+'</span>, нажмите Enter, чтобы добавить';
+      return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+fmtLimit(p.limit)+'</span>, нажмите Enter, чтобы добавить';
     }
     return 'Нет «<span class="empty-name">'+q+'</span>», нажмите Enter, чтобы добавить';
   }
@@ -973,7 +1014,7 @@ function addRow(rawInput,srcEl){
       dirty[existingId]=1; saveRows(); scheduleSync();
       keepVis[existingId]=1; orderDirty=true;
       render();
-      status("Лимит «"+name+"» обновлён: "+limit);
+      status("Лимит «"+name+"» обновлён: "+fmtLimit(limit));
       return true;
     }
     flashDup(srcEl,"Такой стол уже есть");
@@ -987,7 +1028,7 @@ function addRow(rawInput,srcEl){
   keepVis[r.id]=1;
   touch(r);
   orderDirty=true;
-  status("Стол добавлен"+(limit?" ("+limit+")":""));
+  status("Стол добавлен"+(limit?" ("+fmtLimit(limit)+")":""));
   render();
   return true;
 }
@@ -1356,8 +1397,8 @@ function fmtLimitFilterTitle(){
   }
   if(cur.length) parts.push(cur);
   return parts.map(function(g){
-    if(g.length===1) return g[0];
-    return g[0]+" - "+g[g.length-1];
+    if(g.length===1) return fmtLimit(g[0]);
+    return fmtLimit(g[0])+" - "+fmtLimit(g[g.length-1]);
   }).join(", ");
 }
 /* ---------- UI: фильтр по лимитам ---------- */
@@ -1369,7 +1410,7 @@ function syncLimitUI(){
   var active=Array.isArray(f)&&f.length>0;
   b.classList.toggle("on",active);
   b.title=active
-    ? ("Фильтр: "+f.join(", "))
+    ? ("Фильтр: "+f.map(fmtLimit).join(", "))
     : "Фильтр по лимитам — все";
   document.title=fmtLimitFilterTitle()||"\u200B";
 }
@@ -1410,7 +1451,7 @@ function openLimitPanel(){
       var cb=document.createElement("input"); cb.type="checkbox"; cb.checked=isChecked(L);
       cb.addEventListener("change",function(){ toggleLimitCheck(L,cb.checked,limits) });
       lab.appendChild(cb);
-      lab.appendChild(document.createTextNode(L));
+      lab.appendChild(document.createTextNode(fmtLimit(L)));
       box.appendChild(lab);
     });
   }
@@ -1634,6 +1675,17 @@ var sndEl=document.getElementById("snd");
 if(sndEl){ sndEl.checked=!!cfg.sound; sndEl.addEventListener("change",function(){ cfg.sound=sndEl.checked; saveCfg(); if(!cfg.sound) sndStopAll() }) }
 var capEl=document.getElementById("cap");
 if(capEl){ capEl.checked=!!cfg.cap; capEl.addEventListener("change",function(){ cfg.cap=capEl.checked; saveCfg() }) }
+var limitShortEl=document.getElementById("limitShort");
+if(limitShortEl){
+  limitShortEl.checked = cfg.limitShort !== false;
+  limitShortEl.addEventListener("change", function(){
+    cfg.limitShort = limitShortEl.checked;
+    saveCfg();
+    render();
+    renderCompact();
+    syncLimitUI();
+  });
+}
 var rbEl=document.getElementById("resetBlur");
 if(rbEl){ rbEl.checked=!!cfg.resetBlur; rbEl.addEventListener("change",function(){ cfg.resetBlur=rbEl.checked; saveCfg() }) }
 var rhEl=document.getElementById("resetHide");
@@ -1903,7 +1955,7 @@ function renderCompact(){
     var limEl=el.querySelector(".climit");
     if(limEl){
       limEl.style.display=cfg.showLimit?"":"none";
-      var lv=r.limit||"NL";
+      var lv=fmtLimit(r.limit)||"NL";
       if(limEl.textContent!==lv) limEl.textContent=lv;
       limEl.style.color=(r.limit?"var(--ncol,#e6e8eb)":"#5b6673");
     }
@@ -1919,14 +1971,14 @@ function renderCompact(){
       var p=parseLimitInput(q);
       var exId=findByName(p.name);
       if(exId && rows[exId]){
-        var curL=rows[exId].limit||"NL";
-        if(p.limit && rows[exId].limit!==p.limit){
-          return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть — Enter: изменить лимит на <span class="empty-name">'+p.limit+'</span>';
-        }
-        return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
+      var curL=fmtLimit(rows[exId].limit)||"NL";
+      if(p.limit && rows[exId].limit!==p.limit){
+        return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть — Enter: изменить лимит на <span class="empty-name">'+fmtLimit(p.limit)+'</span>';
+      }
+      return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
       }
       if(p.limit){
-        return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+p.limit+'</span>, Enter — добавить';
+        return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+fmtLimit(p.limit)+'</span>, Enter — добавить';
       }
       return 'Нет «<span class="empty-name">'+q+'</span>», Enter — добавить';
     }
