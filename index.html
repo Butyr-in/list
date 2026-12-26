@@ -516,21 +516,14 @@ function passLetter(r){
   if(!letters.length) return true;
   var n=String(r.name||"").trim().toLowerCase();
   if(!n) return false;
-  var starts=[0];
-  for(var i=1;i<n.length;i++){
-    if(!/[0-9a-zа-яё]/i.test(n.charAt(i-1))&&/[0-9a-zа-яё]/i.test(n.charAt(i))) starts.push(i);
+  var ok=true;
+  for(var j=0;j<letters.length;j++){
+    var t=n.charAt(j);
+    if(!t){ ok=false; break }
+    var L=letters[j];
+    if(t!==L.c&&!(L.ru&&t===L.ru)){ ok=false; break }
   }
-  for(var s=0;s<starts.length;s++){
-    var p=starts[s], ok=true;
-    for(var j=0;j<letters.length;j++){
-      var t=n.charAt(p+j);
-      if(!t){ ok=false; break }
-      var L=letters[j];
-      if(t!==L.c&&!(L.ru&&t===L.ru)){ ok=false; break }
-    }
-    if(ok) return true;
-  }
-  return false;
+  return ok;
 }
 function passColor(r){
   if(letters.length || cq) return true;
@@ -545,12 +538,7 @@ function passCq(r){
   var q = String(cq).toLowerCase().trim();
   var n = String(r.name||"").toLowerCase().trim();
   if(!q) return true;
-  if(n.indexOf(q) === 0) return true;
-  var words = n.split(/\s+/);
-  for(var i=0; i<words.length; i++){
-    if(words[i].indexOf(q) === 0) return true;
-  }
-  return false;
+  return n.indexOf(q) === 0;
 }
 function setCq(v){
   var n=(v==null)?null:String(v);
