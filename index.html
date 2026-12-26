@@ -138,7 +138,8 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label>Раскладка поиска <select id="layout"><option value="any">любая</option><option value="en">только английская</option><option value="ru">только русская</option></select></label>
   <label><input id="cap" type="checkbox" style="width:auto"> Названия с заглавной буквы</label>
 
-  <div class="grp-h">Сброс ввода текста</div>
+  <div class="grp-h">Очистка поиска</div>
+  <label><input id="resetKeep" type="checkbox" style="width:auto"> Не сбрасывать при введённом тексте</label>
   <label><input id="resetBlur" type="checkbox" style="width:auto"> При потере фокуса</label>
   <label><input id="resetHide" type="checkbox" style="width:auto"> При скрытии окна</label>
   <label><input id="resetClick" type="checkbox" style="width:auto"> При клике по пустому месту</label>
@@ -172,8 +173,8 @@ var cfg=Object.assign({
   digits:false,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
   sort:"name",onlyColored:false,limitShort:true,
   sound:false,cap:false,sbUrl:"",sbKey:"",
-  sessOn:true,sessMin:60,sessCount:4,
-  resetBlur:true,resetHide:true,resetClick:true,
+  sessOn:false,sessMin:60,sessCount:4,
+  resetBlur:true,resetHide:true,resetClick:true,resetKeep:false,
   cstat:true,sndYellow:true,
   showLimit:true,limitFilter:null,
   showEnd:false
@@ -249,6 +250,36 @@ function fmtLimit(L){
   if(!cfg.limitShort) return String(L);
   return "NL"+fmtLimitNum(Number(m[1]));
 }
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function hlName(name){
+  var s=String(name||"");
+  if(!letters.length) return escapeHtml(s);
+  var lower=s.toLowerCase();
+  var starts=[0];
+  for(var i=1;i<lower.length;i++){
+    if(!/[0-9a-zа-яё]/i.test(lower.charAt(i-1))&&/[0-9a-zа-яё]/i.test(lower.charAt(i))) starts.push(i);
+  }
+  for(var si=0;si<starts.length;si++){
+    var p=starts[si], ok=true;
+    for(var j=0;j<letters.length;j++){
+      var t=lower.charAt(p+j);
+      if(!t){ ok=false; break }
+      var L=letters[j];
+      if(t!==L.c&&!(L.ru&&t===L.ru)){ ok=false; break }
+    }
+    if(ok){
+      var pre=s.slice(0,p), mid=s.slice(p,p+letters.length), post=s.slice(p+letters.length);
+      return escapeHtml(pre)+'<span class="hl">'+escapeHtml(mid)+'</span>'+escapeHtml(post);
+    }
+  }
+  return escapeHtml(s);
+}
+
 function parseLimitNum(raw){
   var m = /^NL(\d+(?:[.,]\d+)?)([kKmM])?$/i.exec(String(raw||"").trim());
   if(!m) return null;
@@ -547,9 +578,9 @@ function emptyText(){
       return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
     }
     if(p.limit){
-      return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+fmtLimit(p.limit)+'</span>, нажмите Enter, чтобы добавить';
+      return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+fmtLimit(p.limit)+'</span>, нажмите Enter, чтобы добавить. Esc — отмена';
     }
-    return 'Нет «<span class="empty-name">'+q+'</span>», нажмите Enter, чтобы добавить';
+    return 'Нет «<span class="empty-name">'+q+'</span>», нажмите Enter, чтобы добавить. Esc — отмена';
   }
   if(cq) return checkQuery(cq);
   if(letters.length) return checkQuery(letterLabel());
@@ -653,6 +684,7 @@ function doReset(reason){
   if(reason==="blur"&&!cfg.resetBlur) return;
   if(reason==="hide"&&!cfg.resetHide) return;
   if(reason==="click"&&!cfg.resetClick) return;
+  if(cfg.resetKeep && (cq || letters.length)) return;
   orderDirty=true;
   clearLetters();
   if(cq) setCq(null);
@@ -688,6 +720,7 @@ function onLetterKey(e){
   }
   if(e.key==="Escape"){
     if(letters.length||cq){ setCq(null); clearLetters() }
+    if(searchEl && searchEl.value){ searchEl.value=""; }
     clearKeep();
     return;
   }
@@ -1585,10 +1618,20 @@ searchEl.addEventListener("input",function(){
 });
 
 searchEl.addEventListener("blur",function(){
+  if(cfg.resetKeep && this.value) return;
   if(this.value){ this.value=""; setCq(null); render(); }
 });
 
 searchEl.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    e.preventDefault();
+    this.value="";
+    setCq(null);
+    clearLetters();
+    clearKeep();
+    render();
+    return;
+  }
   if(e.key!=="Enter")return;
   e.preventDefault();
   var val=this.value.trim(); if(!val)return;
@@ -1814,6 +1857,8 @@ var rhEl=document.getElementById("resetHide");
 if(rhEl){ rhEl.checked=!!cfg.resetHide; rhEl.addEventListener("change",function(){ cfg.resetHide=rhEl.checked; saveCfg() }) }
 var rcEl=document.getElementById("resetClick");
 if(rcEl){ rcEl.checked=!!cfg.resetClick; rcEl.addEventListener("change",function(){ cfg.resetClick=rcEl.checked; saveCfg() }) }
+var rkEl=document.getElementById("resetKeep");
+if(rkEl){ rkEl.checked=!!cfg.resetKeep; rkEl.addEventListener("change",function(){ cfg.resetKeep=rkEl.checked; saveCfg() }) }
 document.getElementById("forceSync").addEventListener("click",function(){
   forceSyncAll();
 });
@@ -1848,6 +1893,7 @@ function pipCss(){
     ".crow.pending{opacity:.45}",
     ".crow>*{position:relative;z-index:1}",
     ".cname{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:var(--cnfs,15px);color:var(--ncol,#e6e8eb);font-weight:var(--nfw,400)}",
+    ".cname .hl{color:#9fc2ff}",
     ".climit{min-width:36px;text-align:center;font-size:11px;color:var(--climit,#e6e8eb);font-weight:var(--nfw,400);font-variant-numeric:tabular-nums;white-space:nowrap;justify-self:center;opacity:1}",
     ".ctime{font-variant-numeric:tabular-nums;font-size:11px;color:var(--ctimer,#e6e8eb);font-weight:var(--nfw,400);min-width:30px;text-align:right;justify-self:end}",    ".cempty{color:#5b6673;font-size:var(--cnfs,15px);font-weight:var(--nfw,400);padding:8px 8px}",
     ".cempty .empty-name{color:var(--ncol,#e6e8eb)}",
@@ -2072,7 +2118,13 @@ function renderCompact(){
     el.classList.toggle("pending",!!pendingDel[id]);
     prevG=gk;
     var nm=el.querySelector(".cname");
-    if(nm.textContent!==r.name) nm.textContent=r.name;
+    if(letters.length){
+      var html=hlName(r.name);
+      if(nm._html!==html){ nm.innerHTML=html; nm._html=html; }
+    } else {
+      nm._html=null;
+      if(nm.textContent!==r.name) nm.textContent=r.name;
+    }
     var limEl=el.querySelector(".climit");
     if(limEl){
       limEl.style.display=cfg.showLimit?"":"none";
@@ -2099,9 +2151,9 @@ function renderCompact(){
       return 'Стол <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+curL+'</span> уже есть, но скрыт фильтром';
       }
       if(p.limit){
-        return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+fmtLimit(p.limit)+'</span>, Enter — добавить';
+        return 'Нет <span class="empty-name">'+p.name+'</span> <span class="empty-name">'+fmtLimit(p.limit)+'</span>, Enter — добавить. Esc — отмена';
       }
-      return 'Нет «<span class="empty-name">'+q+'</span>», Enter — добавить';
+      return 'Нет «<span class="empty-name">'+q+'</span>», Enter — добавить. Esc — отмена';
     }
     if(cq){ d.innerHTML=checkQ(cq); }
     else if(letters.length){ d.innerHTML=checkQ(letterLabel()); }
@@ -2290,7 +2342,7 @@ document.addEventListener("click",function(e){
       if (e.clientY >= top - 2 && e.clientY <= bottom + 2) return;
     }
     commitPendingDel();
-    if(searchEl.value){ searchEl.value=""; }
+    if(searchEl.value && !cfg.resetKeep){ searchEl.value=""; }
     doReset("click");
   }
 }, true);
