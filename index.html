@@ -1117,7 +1117,7 @@ function tick(){
       if(rem>0){
         var total=(r.startedAt&&r.expiresAt)?Math.max(60000,r.expiresAt-r.startedAt):Math.max(60000,dur(r.state));
         paintRow(el,r.state,Math.max(0,Math.min(1,rem/total)));
-        txt=(Math.round((total - rem)/60000)+"/"+Math.round(total/60000)+" мин");
+        txt=(Math.round((total - rem)/60000)+" / "+Math.round(total/60000)+" мин");
       }else{
         r.state=null; r.expiresAt=null; r.startedAt=null; sndStop(r.id||id); unmarkMyGreen(id); touch(r);
         delete keepVis[id];
@@ -2046,7 +2046,7 @@ function tickCompact(t){
         var totalC=(r.startedAt&&r.expiresAt)?Math.max(60000,r.expiresAt-r.startedAt):Math.max(60000,dur(r.state));
         a=Math.max(0,Math.min(1,rem/totalC));
         if(cfg.digits) txt=cfg.showEnd
-          ? (Math.round((totalC - rem)/60000)+"/"+Math.round(totalC/60000)+" мин")
+          ? (Math.round((totalC - rem)/60000)+" / "+Math.round(totalC/60000)+" мин")
           : fmt(totalC - rem);
       }
     }
@@ -2160,16 +2160,24 @@ document.addEventListener("click",function(e){
   var isRow = !!el.closest(".row");
   var isSearch = (el === searchEl);
   if(!isRow && !isSearch){
-    var rows = listEl.querySelectorAll(".row");
-    var lastVisible = null;
-    for (var i = rows.length - 1; i >= 0; i--) {
-      if (rows[i].style.display !== "none") { lastVisible = rows[i]; break; }
+    var at = document.elementFromPoint(e.clientX, e.clientY);
+    if(at && at.closest && at.closest(".row")) return;
+    var rowsEls = listEl.querySelectorAll(".row");
+    var first = null, last = null;
+    for (var i = 0; i < rowsEls.length; i++) {
+      if (rowsEls[i].style.display !== "none") { first = rowsEls[i]; break; }
     }
-    if (!lastVisible || e.clientY > lastVisible.getBoundingClientRect().bottom) {
-      commitPendingDel();
-      if(searchEl.value){ searchEl.value=""; }
-      doReset("click");
+    for (var j = rowsEls.length - 1; j >= 0; j--) {
+      if (rowsEls[j].style.display !== "none") { last = rowsEls[j]; break; }
     }
+    if (first && last) {
+      var top = first.getBoundingClientRect().top;
+      var bottom = last.getBoundingClientRect().bottom;
+      if (e.clientY >= top - 2 && e.clientY <= bottom + 2) return;
+    }
+    commitPendingDel();
+    if(searchEl.value){ searchEl.value=""; }
+    doReset("click");
   }
 }, true);
 
