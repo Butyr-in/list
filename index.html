@@ -139,7 +139,6 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <label><input id="cap" type="checkbox" style="width:auto"> Названия с заглавной буквы</label>
 
   <div class="grp-h">Очистка поиска</div>
-  <label><input id="resetKeep" type="checkbox" style="width:auto"> Не сбрасывать при введённом тексте</label>
   <label><input id="resetBlur" type="checkbox" style="width:auto"> При потере фокуса</label>
   <label><input id="resetHide" type="checkbox" style="width:auto"> При скрытии окна</label>
   <label><input id="resetClick" type="checkbox" style="width:auto"> При клике по пустому месту</label>
@@ -174,7 +173,7 @@ var cfg=Object.assign({
   sort:"name",onlyColored:false,limitShort:true,
   sound:false,cap:false,sbUrl:"",sbKey:"",
   sessOn:false,sessMin:60,sessCount:4,
-  resetBlur:true,resetHide:true,resetClick:true,resetKeep:false,
+  resetBlur:true,resetHide:true,resetClick:true,
   cstat:true,sndYellow:true,
   showLimit:true,limitFilter:null,
   showEnd:false
@@ -684,7 +683,6 @@ function doReset(reason){
   if(reason==="blur"&&!cfg.resetBlur) return;
   if(reason==="hide"&&!cfg.resetHide) return;
   if(reason==="click"&&!cfg.resetClick) return;
-  if(cfg.resetKeep && (cq || letters.length)) return;
   orderDirty=true;
   clearLetters();
   if(cq) setCq(null);
@@ -1618,7 +1616,6 @@ searchEl.addEventListener("input",function(){
 });
 
 searchEl.addEventListener("blur",function(){
-  if(cfg.resetKeep && this.value) return;
   if(this.value){ this.value=""; setCq(null); render(); }
 });
 
@@ -1857,8 +1854,6 @@ var rhEl=document.getElementById("resetHide");
 if(rhEl){ rhEl.checked=!!cfg.resetHide; rhEl.addEventListener("change",function(){ cfg.resetHide=rhEl.checked; saveCfg() }) }
 var rcEl=document.getElementById("resetClick");
 if(rcEl){ rcEl.checked=!!cfg.resetClick; rcEl.addEventListener("change",function(){ cfg.resetClick=rcEl.checked; saveCfg() }) }
-var rkEl=document.getElementById("resetKeep");
-if(rkEl){ rkEl.checked=!!cfg.resetKeep; rkEl.addEventListener("change",function(){ cfg.resetKeep=rkEl.checked; saveCfg() }) }
 document.getElementById("forceSync").addEventListener("click",function(){
   forceSyncAll();
 });
@@ -2342,7 +2337,7 @@ document.addEventListener("click",function(e){
       if (e.clientY >= top - 2 && e.clientY <= bottom + 2) return;
     }
     commitPendingDel();
-    if(searchEl.value && !cfg.resetKeep){ searchEl.value=""; }
+    if(searchEl.value){ searchEl.value=""; }
     doReset("click");
   }
 }, true);
