@@ -1154,6 +1154,7 @@ function paintRow(el,state,a){
     el.style.removeProperty("--kept-color");
   }
   el.classList.remove("green","red","yellow");
+  el.classList.toggle("kept", kp);
   if(state&&a>0){
     el.classList.add(state);
     el.style.setProperty("--a",a.toFixed(3));
@@ -2211,6 +2212,7 @@ function tickCompact(t){
       el._pk=key;
       el.classList.remove("green","red","yellow");
       if(st) el.classList.add(st);
+      el.classList.toggle("kept", kp);
       el.style.setProperty("--a",a.toFixed(3));
       if(kp && keptColor[id]) {
         var cHex = keptColor[id] === "green" ? cfg.cgreen : (keptColor[id] === "red" ? cfg.cred : cfg.cyellow);
