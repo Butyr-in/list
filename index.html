@@ -2076,6 +2076,19 @@ function pipBind(){
   if(!el || el.nodeType !== 1) return;
   if (el.closest(".crow")) return;
   if (el.closest("#chead")) return;
+  // клик между строками / в пределах вертикального диапазона списка — не сбрасываем
+  var list0=pipDoc.getElementById("clist");
+  if(list0){
+    var rowsEls=list0.querySelectorAll(".crow");
+    var first=null, last=null;
+    for(var i=0;i<rowsEls.length;i++){ if(rowsEls[i].style.display!=="none"){ first=rowsEls[i]; break } }
+    for(var j=rowsEls.length-1;j>=0;j--){ if(rowsEls[j].style.display!=="none"){ last=rowsEls[j]; break } }
+    if(first&&last){
+      var top=first.getBoundingClientRect().top;
+      var bottom=last.getBoundingClientRect().bottom;
+      if(e.clientY>=top-2 && e.clientY<=bottom+2) return;
+    }
+  }
   var wrap = pipDoc.getElementById("cwrap");
   if (!wrap) return;
   if (wrap.contains(el)) {
