@@ -2105,8 +2105,12 @@ function renderCompact(){
       var html=hlName(r.name);
       if(nm._html!==html){ nm.innerHTML=html; nm._html=html; }
     } else {
-      nm._html=null;
-      if(nm.textContent!==r.name) nm.textContent=r.name;
+      if(nm._html!==null || nm.querySelector(".hl")){
+        nm.textContent=r.name;
+        nm._html=null;
+      } else if(nm.textContent!==r.name){
+        nm.textContent=r.name;
+      }
     }
     var limEl=el.querySelector(".climit");
     if(limEl){
