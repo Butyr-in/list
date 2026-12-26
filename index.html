@@ -1605,7 +1605,7 @@ searchEl.addEventListener("input",function(){
 });
 
 searchEl.addEventListener("blur",function(){
-  if(this.value){ this.value=""; setCq(null); render(); }
+  // не очищаем поиск при уходе фокуса — это делает doReset("blur") на window.blur
 });
 
 searchEl.addEventListener("keydown",function(e){
