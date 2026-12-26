@@ -146,6 +146,9 @@ input.dup{border-color:#ef4444;box-shadow:0 0 0 2px rgba(239,68,68,.25);animatio
   <div class="grp-h">Уведомления</div>
   <label><input id="snd" type="checkbox" style="width:auto"> Звук — ЛКМ</label>
   <label><input id="sndY" type="checkbox" style="width:auto"> Звук — СКМ</label>
+  <label><input id="sessOn" type="checkbox" style="width:auto"> Периоды сессии:</label>
+  <label>Мин <input id="sessMin" type="number" min="1" max="1440" step="1"></label>
+  <label>Раз <input id="sessCount" type="number" min="1" max="99" step="1"></label>
 
   <div class="grp-h">Синхронизация</div>
   <input id="sbUrl" type="password" class="wide" placeholder="Supabase URL: https://xxxx.supabase.co" autocomplete="off">
@@ -169,6 +172,7 @@ var cfg=Object.assign({
   digits:false,rh:0,cw:260,ch:560,nfs:15,ncol:"#e6e8eb",nfw:400,
   sort:"name",onlyColored:false,limitShort:true,
   sound:false,cap:false,sbUrl:"",sbKey:"",
+  sessOn:false,sessMin:60,sessCount:4,
   resetBlur:true,resetHide:true,resetClick:true,
   cstat:true,sndYellow:true,
   showLimit:true,limitFilter:null,
@@ -181,6 +185,7 @@ var frozenOrder=null, orderDirty=true;
 var els={}, offset=0, sse=null, errs=0, dirty={}, gone=read("rst.gone.v1")||{}, pushing=false, again=false, lastSync=0, pullTimer=null;
 var pendingDel={};
 var sessionStart=Date.now(), statGreen=0, statRed=0;
+var sessNextAt=0, sessLeft=0, sessTimer=null;
 
 function read(k){try{var s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
 function saveRows(){try{localStorage.setItem(K_ROWS,JSON.stringify(rows))}catch(e){}}
@@ -894,6 +899,78 @@ function sndPlay(id, file){
   }catch(e){ beep() }
 }
 
+function sessStop(){
+  if(sessTimer){ clearTimeout(sessTimer); sessTimer=null; }
+  sessNextAt=0; sessLeft=0;
+  renderSess();
+}
+function sessStart(){
+  sessStop();
+  if(!cfg.sessOn) return;
+  var mins=Number(cfg.sessMin); if(!(mins>=1)) mins=60;
+  sessLeft=Number(cfg.sessCount)||4;
+  sessNextAt=Date.now()+mins*60000;
+  sessSchedule();
+  renderSess();
+}
+function sessSchedule(){
+  if(sessTimer){ clearTimeout(sessTimer); sessTimer=null; }
+  if(!cfg.sessOn || sessLeft<=0) return;
+  var wait=Math.max(0, sessNextAt-Date.now());
+  sessTimer=setTimeout(function(){
+    sessTimer=null;
+    if(!cfg.sessOn) return;
+    sndPlay("__sess__", "period.mp3");
+    sessLeft--;
+    if(sessLeft>0){
+      var mins=Number(cfg.sessMin); if(!(mins>=1)) mins=60;
+      sessNextAt=Date.now()+mins*60000;
+      sessSchedule();
+    } else {
+      sessNextAt=0;
+    }
+    renderSess();
+  }, wait);
+}
+function renderSess(){
+  var statsEl=document.getElementById("stats");
+  if(!statsEl) return;
+  var span=document.getElementById("sessInfo");
+  if(!cfg.sessOn || sessLeft<=0 || !sessNextAt){
+    if(span && span.parentNode) span.parentNode.removeChild(span);
+    if(pipDoc){
+      var cspan0=pipDoc.getElementById("csessInfo");
+      if(cspan0 && cspan0.parentNode) cspan0.parentNode.removeChild(cspan0);
+    }
+    return;
+  }
+  var rem=Math.max(0, sessNextAt-Date.now());
+  var m=Math.floor(rem/60000), s=Math.floor((rem%60000)/1000);
+  var pad=function(n){ return n<10?"0"+n:String(n) };
+  var txtMain="Сессия: "+m+":"+pad(s)+" ("+sessLeft+")";
+  var txtCompact=m+":"+pad(s)+" ("+sessLeft+")";
+  if(!span){
+    span=document.createElement("span");
+    span.id="sessInfo";
+    span.style.marginRight="10px";
+    statsEl.insertBefore(span, statsEl.firstChild);
+  }
+  span.textContent=txtMain;
+  if(pipDoc){
+    var csR=pipDoc.getElementById("cstatR");
+    if(csR){
+      var cspan=pipDoc.getElementById("csessInfo");
+      if(!cspan){
+        cspan=pipDoc.createElement("span");
+        cspan.id="csessInfo";
+        cspan.style.marginRight="10px";
+        csR.insertBefore(cspan, csR.firstChild);
+      }
+      cspan.textContent=txtCompact;
+    }
+  }
+}
+
 /* ---------- действия ---------- */
 function dur(st){
   var val = st==="green" ? cfg.gm : (st==="red" ? cfg.rm : cfg.ym);
@@ -1134,6 +1211,7 @@ function tick(){
   if(needRender && !document.querySelector(".name.editing, .limit.editing")) render();
   tickCompact(t);
   updateStats();
+  renderSess();
 }
 setInterval(tick,1000);
 function fmtStatTime(ms){
@@ -1146,11 +1224,15 @@ function fmtStatTime(ms){
 function updateStats(){
   var el=document.getElementById("stats");
   if(!el) return;
-  var ms=Date.now()-sessionStart;
-  var mins=Math.floor(ms/60000);
   var gCol=cfg.cgreen||"#22c55e";
   var rCol=cfg.cred||"#ef4444";
-  el.innerHTML='Время сессии: '+mins+' мин · '
+  var timePart="";
+  if(!(cfg.sessOn && sessLeft>0 && sessNextAt)){
+    var ms=Date.now()-sessionStart;
+    var mins=Math.floor(ms/60000);
+    timePart='Время сессии: '+mins+' мин · ';
+  }
+  el.innerHTML=timePart
     +'<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+gCol+'"></span>'+statGreen+'</span> · '
     +'<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle"><span style="display:inline-block;width:9px;height:9px;border-radius:2px;background:'+rCol+'"></span>'+statRed+'</span>';
 }
@@ -1309,6 +1391,7 @@ function listen(){
 function boot(){
   render();
   updateStats();
+  if(cfg.sessOn) sessStart();
   if(!sbOn()){ status("Локальный режим: правки только на этом устройстве"); return }
   pull().then(function(){ orderDirty=true; render(); status("Подключено"); listen(); });
   if(!pullTimer){ pullTimer=setInterval(pull,4000); window.addEventListener("focus",pull); }
@@ -1677,6 +1760,37 @@ if(sndYEl){
   sndYEl.checked = cfg.sndYellow !== false;
   sndYEl.addEventListener("change",function(){
     cfg.sndYellow = sndYEl.checked; saveCfg();
+  });
+}
+var sessOnEl=document.getElementById("sessOn");
+if(sessOnEl){
+  sessOnEl.checked = !!cfg.sessOn;
+  sessOnEl.addEventListener("change", function(){
+    cfg.sessOn = sessOnEl.checked;
+    saveCfg();
+    if(cfg.sessOn) sessStart(); else sessStop();
+  });
+}
+var sessMinEl=document.getElementById("sessMin");
+if(sessMinEl){
+  sessMinEl.value = cfg.sessMin||60;
+  sessMinEl.addEventListener("change", function(){
+    var v=parseFloat(String(sessMinEl.value).replace(",","."));
+    if(!(v>=1)) v=60;
+    if(v>1440) v=1440;
+    cfg.sessMin=v; saveCfg();
+    if(cfg.sessOn) sessStart();
+  });
+}
+var sessCountEl=document.getElementById("sessCount");
+if(sessCountEl){
+  sessCountEl.value = cfg.sessCount||4;
+  sessCountEl.addEventListener("change", function(){
+    var v=parseInt(String(sessCountEl.value),10);
+    if(!(v>=1)) v=4;
+    if(v>99) v=99;
+    cfg.sessCount=v; saveCfg();
+    if(cfg.sessOn) sessStart();
   });
 }
 var sndEl=document.getElementById("snd");
