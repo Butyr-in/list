@@ -2287,7 +2287,7 @@ function openCompact(){
   if(pipOpen){ closeCompact(); return }
   flushPending();
   if(pipSupported()){
-    window.documentPictureInPicture.requestWindow({width:cw(),height:ch()})
+    window.documentPictureInPicture.requestWindow({width:cw(),height:ch(),disallowReturnToOpener:true})
       .then(function(win){ pipInit(win,true) })
       .catch(function(){ openPopup() });
   }else{
