@@ -961,8 +961,11 @@ function renderSess(){
   if(!cfg.sessOn || sessLeft<=0 || !sessNextAt){
     if(span && span.parentNode) span.parentNode.removeChild(span);
     if(pipDoc){
-      var cspan0=pipDoc.getElementById("csessInfo");
-      if(cspan0 && cspan0.parentNode) cspan0.parentNode.removeChild(cspan0);
+      var cL0=pipDoc.getElementById("cstatL");
+      if(cL0 && cL0.dataset.sess==="1"){
+        cL0.textContent="Клик: цвет · ПКМ: снять";
+        cL0.dataset.sess="0";
+      }
     }
     return;
   }
@@ -979,17 +982,8 @@ function renderSess(){
   }
   span.textContent=txtMain;
   if(pipDoc){
-    var csR=pipDoc.getElementById("cstatR");
-    if(csR){
-      var cspan=pipDoc.getElementById("csessInfo");
-      if(!cspan){
-        cspan=pipDoc.createElement("span");
-        cspan.id="csessInfo";
-        cspan.style.marginRight="10px";
-        csR.insertBefore(cspan, csR.firstChild);
-      }
-      cspan.textContent=txtCompact;
-    }
+    var cL=pipDoc.getElementById("cstatL");
+    if(cL){ cL.textContent=txtCompact; cL.dataset.sess="1"; }
   }
 }
 
@@ -1262,7 +1256,7 @@ function updateStats(){
 updateStats();
 
 /* ---------- синхронизация (Supabase REST + realtime) ---------- */
-function status(txt){var line=txt+(/\d{2}:\d{2}:\d{2}$/.test(txt)?"":" "+new Date().toLocaleTimeString());stEl.textContent=line;if(pipDoc){var cs=pipDoc.getElementById("cstatL");if(cs)cs.textContent=line}}
+function status(txt){var line=txt+(/\d{2}:\d{2}:\d{2}$/.test(txt)?"":" "+new Date().toLocaleTimeString());stEl.textContent=line;if(pipDoc && !(cfg.sessOn && sessLeft>0 && sessNextAt)){var cs=pipDoc.getElementById("cstatL");if(cs)cs.textContent=line}}
 function sbOn(){return !!(cfg.sbUrl&&cfg.sbKey)}
 function sbUrl(){
   var u=String(cfg.sbUrl||"").trim();
