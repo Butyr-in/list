@@ -755,6 +755,7 @@ function toggleStale(){}
 function render(){
   var ids=currentOrder();
   var shown=0, prevG=null;
+  var pos=0;
   ids.forEach(function(id){
     var el=els[id];
     if(!el){el=makeRow(id); els[id]=el;}
@@ -768,8 +769,10 @@ function render(){
       el.style.display="";
       el.classList.toggle("pending",!!pendingDel[id]);
       var editing=el.querySelector(".editing");
-      if(!editing) listEl.appendChild(el);
-      shown++;
+      if(!editing && listEl.children[pos]!==el){
+        listEl.insertBefore(el, listEl.children[pos]||null);
+      }
+      shown++; pos++;
     }
     else el.style.display="none";
   });
